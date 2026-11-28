@@ -2,7 +2,7 @@
 title: Berekeningen, tellingen en patroonherkenning
 applies_to: escalatielog-audit-webui.html
 tags: [escalatielogs, audit, functioneel-beheer]
-updated: 2026-10-26
+updated: 2026-11-28
 ---
 
 ## Berekeningen, tellingen en patroonherkenning
@@ -619,7 +619,7 @@ De webui koppelt berekende uitkomsten aan de bronregels waarop ze zijn gebaseerd
 | -- | -- |
 | Kerncijfer of auditflowstap | Bronregels die bijdragen aan de getoonde populatie; een uniek-personencijfer opent dus meerdere regels per persoon |
 | Signaal of thema | Regels met dat signaal of minimaal één signaal binnen het thema |
-| Balk, heatmapcel of medewerkerpunt | De bijbehorende regels voor die categorie, tijdcombinatie of medewerker |
+| Balk, heatmapcel of medewerkerpunt | De bijbehorende regels voor die categorie, tijdcombinatie of alle medewerkers op dat punt |
 | Medewerker-, cliënt-, team- of andere aggregatieregel | Alle bijdragende auditregels voor die tabelregel, niet automatisch alleen de aangeklikte celmaat |
 | Her-escalatie-aandachtspunt | De nieuwe regel plus de geselecteerde eerdere activatie als die is gevonden |
 | Burst of cliëntcluster | Alleen de regels binnen het geselecteerde venster |
@@ -649,7 +649,7 @@ Zoeken is gedebounceerd: de tabel wordt pas herbouwd nadat het typen circa 150 m
 
 ### Grafieken en topselecties
 
-De scatterplot toont het escalatievolume tegenover het aantal herkenbare unieke cliënten. Punten kunnen elkaar overlappen. In het medewerkersoverzicht kun je alle medewerkers afzonderlijk bekijken.
+De scatterplot toont het escalatievolume tegenover het aantal herkenbare unieke cliënten, met een referentielijn op één escalatie per cliënt. Medewerkers met exact dezelfde waarden worden gegroepeerd tot één punt met teller; klikken op dat punt opent alle bijbehorende bronregels. In het medewerkersoverzicht kun je alle medewerkers afzonderlijk bekijken.
 
 De balkgrafieken op Overzicht tonen alleen een topselectie. Ze hoeven daarom niet alle categorieën uit de analyse te bevatten.
 

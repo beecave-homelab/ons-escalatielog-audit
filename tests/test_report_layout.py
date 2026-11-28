@@ -211,7 +211,7 @@ def test_drilldown_column_filters_and_full_csv(tmp_path: Path) -> None:
         assert filters.count() == 4
         team = page.get_by_role("combobox", name="Filter op Medewerkersteam")
         assert team.locator("option").all_text_contents() == [
-            "Alle medewerkersteam",
+            "Alle teams",
             "Team <A>",
             "Team B",
         ]

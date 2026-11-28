@@ -134,8 +134,13 @@ def test_overview_charts_keep_titles_data_and_drilldown() -> None:
         )
         assert titles == TITLES, f"Grafiektitels wijken af: {titles}"
         assert page.locator("#employeeScatter .scatter-dot").count() == page.evaluate(
-            "state.result.employees.length"
-        ), "Het aantal scatterpunten wijkt af van het aantal medewerkers."
+            "state.result.evidence.scatterGroups.length"
+        ), "Het aantal scatterpunten wijkt af van het aantal unieke medewerkercoördinaten."
+        assert page.evaluate(
+            "state.result.evidence.scatterGroups.reduce((n, g) => n + g.employees.length, 0)"
+        ) == page.evaluate("state.result.employees.length"), (
+            "Niet alle medewerkers zijn in de scattergroepen vertegenwoordigd."
+        )
         for selector in ("#chartEmployees", "#chartTeams", "#clientBreadth", "#chartReasons"):
             assert page.locator(f"{selector} .bar-row").count() > 0, (
                 f"{selector} bevat geen balken."
