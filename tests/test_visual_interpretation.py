@@ -52,9 +52,10 @@ def test_scatter__groups_overlaps_uses_integer_ticks_diagonal_and_legend(analyze
     assert all("," not in tick and "." not in tick for tick in stats["ticks"]), (
         f"Aslabels moeten gehele getallen zijn: {stats['ticks']}"
     )
-    assert stats["hasDiag"], "De referentielijn voor 1 escalatie per cliënt ontbreekt."
+    assert stats["hasDiag"], "De referentielijn op y = x ontbreekt."
     assert "Geen aandachtspunt" in stats["legend"]
-    assert "1 escalatie per cliënt" in stats["legend"]
+    assert "meer escalaties dan herkenbare unieke cliënten" in stats["legend"]
+    assert "locaties of ontbrekend cliënt-ID" in stats["legend"]
 
     # Clicking a clustered bubble opens all combined employee source rows.
     cluster = page.locator("#employeeScatter .scatter-dot.cluster").first
@@ -223,6 +224,48 @@ def test_drilldown__single_row_shows_card_and_hides_empty_filters(analyzed_page)
     page.locator("#drillOverlay.show").wait_for()
     expect(page.locator("#drillBody .drill-card")).to_have_count(0)
     expect(page.locator("#drillBody .drill-filters")).to_be_visible()
+    page.locator("#drillCloseBtn").click()
+
+
+def test_drilldown__cards_follow_active_filters_and_hide_when_empty(analyzed_page) -> None:
+    """Two-row drilldown cards update with search and column filters and hide at zero matches."""
+    page = analyzed_page
+    page.evaluate(
+        """() => {
+          openDrilldown('Twee regels', [
+            {sourceRow: 10, userName: 'Medewerker Een', employeeTeam: 'Team Noord',
+             expertise: 'Begeleiding', targetType: 'Cliënt', targetName: 'Cliënt A',
+             targetId: 'C1', reason: 'Reden een', durationRaw: '60',
+             startedRaw: '01-05-2026, 08:00:00', activatedRaw: '01-05-2026, 08:01:00',
+             signals: ['NACHT']},
+            {sourceRow: 11, userName: 'Medewerker Twee', employeeTeam: 'Team Zuid',
+             expertise: 'Verpleging', targetType: 'Locatie', targetName: 'Locatie B',
+             targetId: 'L1', reason: 'Reden twee', durationRaw: '120',
+             startedRaw: '01-05-2026, 09:00:00', activatedRaw: '01-05-2026, 09:01:00',
+             signals: []},
+          ]);
+        }"""
+    )
+    page.locator("#drillOverlay.show").wait_for()
+    expect(page.locator("#drillBody .drill-filters")).to_be_visible()
+    expect(page.locator("#drillBody .drill-cards")).to_be_visible()
+    expect(page.locator("#drillBody .drill-card")).to_have_count(2)
+
+    team = page.get_by_role("combobox", name="Filter op Medewerkersteam")
+    team.select_option("Team Noord")
+    expect(page.locator("#drillBody .drill-card")).to_have_count(1)
+    expect(page.locator("#drillBody .drill-card").first).to_contain_text("Excel-rij 10")
+    expect(page.locator("#drillBody .drill-count")).to_have_text("1 van 2")
+
+    page.get_by_role("textbox", name="Zoek bronregels").fill("bestaat-niet")
+    expect(page.locator("#drillBody .drill-card")).to_have_count(0)
+    expect(page.locator("#drillBody .drill-cards")).to_be_hidden()
+    expect(page.locator("#drillBody .drill-count")).to_have_text("0 van 2")
+
+    page.get_by_role("textbox", name="Zoek bronregels").fill("")
+    team.select_option("")
+    expect(page.locator("#drillBody .drill-cards")).to_be_visible()
+    expect(page.locator("#drillBody .drill-card")).to_have_count(2)
     page.locator("#drillCloseBtn").click()
 
 

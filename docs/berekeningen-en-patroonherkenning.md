@@ -649,7 +649,7 @@ Zoeken is gedebounceerd: de tabel wordt pas herbouwd nadat het typen circa 150 m
 
 ### Grafieken en topselecties
 
-De scatterplot toont het escalatievolume tegenover het aantal herkenbare unieke cliënten, met een referentielijn op één escalatie per cliënt. Medewerkers met exact dezelfde waarden worden gegroepeerd tot één punt met teller; klikken op dat punt opent alle bijbehorende bronregels. In het medewerkersoverzicht kun je alle medewerkers afzonderlijk bekijken.
+De scatterplot toont het totale escalatievolume tegenover het aantal herkenbare unieke cliënten, met een referentielijn op `y = x`. Een punt boven die lijn wijst op meer escalaties dan herkenbare unieke cliënten, bijvoorbeeld door herhaling, locatie-escalaties of ontbrekende cliëntnummers. Medewerkers met exact dezelfde waarden worden gegroepeerd tot één punt met teller; klikken op dat punt opent alle bijbehorende bronregels. In het medewerkersoverzicht kun je alle medewerkers afzonderlijk bekijken.
 
 De balkgrafieken op Overzicht tonen alleen een topselectie. Ze hoeven daarom niet alle categorieën uit de analyse te bevatten.
 
