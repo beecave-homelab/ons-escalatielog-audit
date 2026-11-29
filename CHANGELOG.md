@@ -9,9 +9,9 @@ Alle noemenswaardige wijzigingen aan dit project worden in dit bestand vastgeleg
 ### Gewijzigd
 
 - Groepeer medewerkers met gelijke waarden in het medewerkerprofiel (scatterplot) tot één geschaalde stip met teller, zodat overlappende medewerkers zichtbaar blijven en één klik alle bijbehorende bronregels opent. Voeg gehele aswaarden, een `y = x`-referentielijn en een kleurlegenda (gelijk aan de PNG-export) toe (#130).
-- Toon alle niet-nulwaarden direct in de tijdheatmap, voeg een kleurlegenda met aantallen en eventuele ontbrekende starttijden toe, verbeter het contrast van de uurkoppen en markeer het ingestelde nachtvenster in zowel de heatmap als de uurgrafiek onder **Tijdpatroon** (#130).
+- Toon alle niet-nulwaarden direct in de tijdheatmap, voeg een kleurlegenda met aantallen en eventuele ontbrekende starttijden toe, verbeter het contrast van de uurkoppen en heatmapniveaus en markeer het ingestelde nachtvenster in zowel de heatmap als de uurgrafiek onder **Tijdpatroon** (#130).
 - Zet de eerste identificerende kolom vast in hoofdtabellen, plaats interpretatiekolommen direct in zicht bij **Aandachtspunten**, **Medewerkers**, **Cliënten**, **Locaties**, **Peeranalyse** en **Concentratie**, lijn getallen rechts uit met `tabular-nums` en voeg status- en categoriepills toe bij **Auditlogica**, **Datakwaliteit** en **Opvallendheden**. **Datakwaliteit** krijgt daarbij een filter op `Type issue` (#130).
-- Maak de uploadkaart na een geslaagde analyse compacter, zet de twee uitlegkaarten bij **Aandachtspunten** op brede schermen naast elkaar, voorkom afgekapt labelverlies in balkgrafieken, toon aandelen in procenten en toon de prioriteitslabels `Hoog`, `Midden` en `Basis` op de kaarten onder **Controlefocus** (#130).
+- Maak de uploadkaart na een geslaagde analyse compacter (met behoud van zichtbare foutmeldingen bij mislukte exports, instellingenimport of heranalyse, #132), zet de twee uitlegkaarten bij **Aandachtspunten** op brede schermen naast elkaar, voorkom afgekapt labelverlies in balkgrafieken, toon aandelen in procenten en toon de prioriteitslabels `Hoog`, `Midden` en `Basis` op de kaarten onder **Controlefocus** (#130).
 - Toon bij een bronregel-drilldown van één of twee regels een compacte samenvattingskaart boven de tabel en verberg de overbodige filterbalk wanneer er maar één regel is (#130).
 
 ### Onderhoud

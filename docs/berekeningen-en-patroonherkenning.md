@@ -2,7 +2,7 @@
 title: Berekeningen, tellingen en patroonherkenning
 applies_to: escalatielog-audit-webui.html
 tags: [escalatielogs, audit, functioneel-beheer]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 ## Berekeningen, tellingen en patroonherkenning
@@ -783,7 +783,7 @@ Hoofdtabbladen en de subtabs van Verdieping gebruiken gekoppelde `tablist`-, `ta
 
 De kolomkoppen van `tableWidget` bevatten native sorteerknoppen. Enter of spatie sorteert de volledige gefilterde set; de huidige richting staat in `aria-sort` en een zichtbare pijl. Sorteren, zoeken en filteren blijven uitsluitend weergavefuncties en veranderen geen analyse-uitkomsten. Het zoekveld noemt de betreffende tabel.
 
-Gedeelde actiemeldingen worden eenmaal aangekondigd via de statusregel in het uploadvak (`role="status"`, `aria-live="polite"`). Zichtbare kopieën bij de exportacties en instellingen hebben geen eigen live region en zijn voor schermlezers verborgen. Succesmeldingen blijven ook in tekst herkenbaar en gebruiken de bestaande succesopmaak.
+Gedeelde actiemeldingen worden eenmaal aangekondigd via de statusregel in het uploadvak (`role="status"`, `aria-live="polite"`). Zichtbare kopieën bij de exportacties en instellingen hebben geen eigen live region en zijn voor schermlezers verborgen. Succesmeldingen blijven ook in tekst herkenbaar en gebruiken de bestaande succesopmaak. Na een geslaagde analyse blijft de bestandsbalk compact, maar foutmeldingen in de statusregel verschijnen leesbaar in plaats van verborgen.
 
 Bij ongeldige numerieke instellingen noemt de melding het zichtbare label en het toegestane bereik. Het instellingenpaneel opent, het eerste ongeldige veld krijgt focus en `aria-invalid="true"`. Het veld verwijst naar de bereiktoelichting. Zodra die invoer geldig is, verdwijnt de markering; er wordt nog geen analyse of instelling toegepast. Een geldige instellingenimport verwijdert eveneens eerdere foutmarkeringen. Deze bediening verandert geen drempels of analysecriteria.
 
