@@ -1143,7 +1143,7 @@ function tableWidget(selector,data,opt={}){
   if(opt.drilldown)tbody.addEventListener('keydown',e=>{if(e.target.closest('.more-rows'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.closest('tr')?.click();}});
   apply();
 }
-function compareTableRows(a,b,col,dir){if(a.__sortEpochs&&Object.hasOwn(a.__sortEpochs,col)){const x=a.__sortEpochs[col],y=b.__sortEpochs[col];return x===null?(y===null?0:1):y===null?-1:(x-y)*dir}return compare(a[col],b[col])*dir}
+function compareTableRows(a,b,col,dir){if(a.__sortEpochs&&Object.prototype.hasOwnProperty.call(a.__sortEpochs,col)){const x=a.__sortEpochs[col],y=b.__sortEpochs[col];return x===null?(y===null?0:1):y===null?-1:(x-y)*dir}return compare(a[col],b[col])*dir}
 function compare(a,b){const na=Number(a),nb=Number(b);if(a!==''&&b!==''&&a!==null&&b!==null&&Number.isFinite(na)&&Number.isFinite(nb))return na-nb;const da=typeof a==='string'?parseDate(a):null,db=typeof b==='string'?parseDate(b):null;if(da||db)return da&&db?da.epoch-db.epoch:(da?-1:1);return String(a??'').localeCompare(String(b??''),'nl',{numeric:true,sensitivity:'base'})}
 
 const SOURCE_COLUMNS = [

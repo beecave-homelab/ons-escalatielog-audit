@@ -93,7 +93,13 @@ def test_attention_dates__sort_mixed_sources_without_changing_values(page: Page)
         [16, "46023.5", "02-01-2026, 12:00:00"],
         [16, "-", "Niet geactiveerd"],
     ]
+    # Simulate browsers that predate Object.hasOwn without changing app code.
+    page.evaluate("() => { Reflect.deleteProperty(Object, 'hasOwn'); }")
     source_rows = page.locator("#attentionTable tbody tr td:first-child")
+    excel_sort = page.get_by_role("button", name="Sorteer op Excel-rij", exact=True)
+    excel_sort.click()
+    excel_sort.click()
+    assert source_rows.all_text_contents() == ["4", "3", "2"]
     for col, expected in [("Gestart op", ["3", "2", "4"]), ("Geactiveerd op", ["2", "3", "4"])]:
         sort = page.get_by_role("button", name=f"Sorteer op {col}", exact=True)
         sort.click()
