@@ -34,12 +34,39 @@ def test_audit_logic__distinguishes_source_patterns_from_configured_assumption(p
           });
         }"""
     ) == [
-        [0, ["Bekend patroon", "Bekend patroon", "Controleren", "Aangenomen toegang",
-             "Controleren", "Controleren"]],
-        [0, ["Bekend patroon", "Bekend patroon", "Aangenomen toegang", "Controleren",
-             "Controleren", "Controleren"]],
-        [0, ["Bekend patroon", "Patroon en aanname", "Controleren", "Controleren",
-             "Controleren", "Controleren"]],
+        [
+            0,
+            [
+                "Bekend patroon",
+                "Bekend patroon",
+                "Controleren",
+                "Aangenomen toegang",
+                "Controleren",
+                "Controleren",
+            ],
+        ],
+        [
+            0,
+            [
+                "Bekend patroon",
+                "Bekend patroon",
+                "Aangenomen toegang",
+                "Controleren",
+                "Controleren",
+                "Controleren",
+            ],
+        ],
+        [
+            0,
+            [
+                "Bekend patroon",
+                "Patroon en aanname",
+                "Controleren",
+                "Controleren",
+                "Controleren",
+                "Controleren",
+            ],
+        ],
     ]
 
 
