@@ -1,10 +1,106 @@
 """Regression tests for analysis, aggregation and sorting fixes (#133)."""
 
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from playwright.sync_api import Page, sync_playwright
 from test_report_layout import ROOT, launch_browser
+
+
+def test_excel_dates__round_seconds_across_midnight(page: Page) -> None:
+    """Precision below one second must not shift dates and night bins backwards."""
+    assert page.evaluate(
+        """() => [46124 + 86399.9/86400, 46124 + 86399.4/86400,
+                  46124 + 1/86400, 46124 + 1.6/86400].map(v => parseDate(v).display)"""
+    ) == [
+        "13-04-2026, 00:00:00",
+        "12-04-2026, 23:59:59",
+        "12-04-2026, 00:00:01",
+        "12-04-2026, 00:00:02",
+    ]
+
+
+def test_audit_logic__distinguishes_source_patterns_from_configured_assumption(page: Page) -> None:
+    """The active setting supplies the assumed duration, not a new source rule."""
+    assert page.evaluate(
+        """() => {
+          const rows = makeRows([30, 600, 720, 840, 841, ''].map(n => ({'Tijdsduur (min.)': n})));
+          return [DEFAULT_SETTINGS, {...DEFAULT_SETTINGS, activeAccessMinutes: 720},
+                  {...DEFAULT_SETTINGS, activeAccessMinutes: 600}].map(s => {
+            const r = analyze(rows, s);
+            const distribution = r.logic.issues.filter(x => x.Controlepunt === 'Duurverdeling');
+            return [r.systemRows.length, distribution.map(x => x.Status)];
+          });
+        }"""
+    ) == [
+        [0, ["Bekend patroon", "Bekend patroon", "Controleren", "Aangenomen toegang",
+             "Controleren", "Controleren"]],
+        [0, ["Bekend patroon", "Bekend patroon", "Aangenomen toegang", "Controleren",
+             "Controleren", "Controleren"]],
+        [0, ["Bekend patroon", "Patroon en aanname", "Controleren", "Controleren",
+             "Controleren", "Controleren"]],
+    ]
+
+
+def test_attention_dates__sort_mixed_sources_without_changing_values(page: Page) -> None:
+    """Both date columns sort chronologically without changing the CSV row shape."""
+    baseline = page.evaluate(
+        """() => {
+          const rows = makeRows([
+            {'Gestart op': '02-01-2026, 12:00:00', 'Geactiveerd op': 46023.5},
+            {'Gestart op': 46023.5, 'Geactiveerd op': '02-01-2026, 12:00:00'},
+            {'Gestart op': '-', 'Geactiveerd op': 'Niet geactiveerd'},
+          ]);
+          for (const r of rows) {
+            Object.assign(r, {signals: [], reEscalationMinutes: null, activationDelay: null});
+          }
+          const items = attentionRows(rows);
+          document.body.append(document.querySelector('#attentionTable'));
+          tableWidget('#attentionTable', items);
+          return items.map(x => [Object.keys(x).length, x['Gestart op'], x['Geactiveerd op']]);
+        }"""
+    )
+    assert baseline == [
+        [16, "02-01-2026, 12:00:00", "46023.5"],
+        [16, "46023.5", "02-01-2026, 12:00:00"],
+        [16, "-", "Niet geactiveerd"],
+    ]
+    source_rows = page.locator("#attentionTable tbody tr td:first-child")
+    for col, expected in [("Gestart op", ["3", "2", "4"]), ("Geactiveerd op", ["2", "3", "4"])]:
+        sort = page.get_by_role("button", name=f"Sorteer op {col}", exact=True)
+        sort.click()
+        assert source_rows.all_text_contents() == expected
+        sort.click()
+        assert source_rows.all_text_contents() == [expected[1], expected[0], expected[2]]
+
+
+def test_reason_use__distinguishes_same_name_by_employee_key(page: Page, tmp_path: Path) -> None:
+    """The shared Redengebruik row identifies the assigned winner in web and report."""
+    result = page.evaluate(
+        """() => {
+          const rows = makeRows([
+            {'Gebruiker': 'Kim Test', 'Medewerkernummer': 'M101'},
+            {'Gebruiker': 'Kim Test', 'Medewerkernummer': 'M204'},
+            {'Gebruiker': 'Kim Test', 'Medewerkernummer': 'M204'},
+          ]);
+          state.result = analyze(rows, DEFAULT_SETTINGS);
+          const [winner] = state.result.reasonUse;
+          tableWidget('#reasonUseTable', [winner]);
+          return [winner['Top medewerker'], winner['Top medewerker aantal'],
+                  winner['Unieke medewerkers']];
+        }"""
+    )
+    assert result == ["Kim Test (M204)", 2, 2]
+    web_rows = page.locator("#reasonUseTable tbody")
+    assert web_rows.get_by_text("Kim Test (M204)", exact=True).count() == 1
+    with page.expect_download() as downloaded:
+        page.evaluate("() => exportReport()")
+    report = tmp_path / "synthetisch-rapport.html"
+    downloaded.value.save_as(report)
+    page.goto(report.as_uri())
+    report_rows = page.locator("#s-redengebruik tbody")
+    assert report_rows.get_by_text("Kim Test (M204)", exact=True).count() == 1
 
 
 @pytest.fixture(scope="module")

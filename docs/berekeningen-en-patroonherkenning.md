@@ -96,7 +96,7 @@ De vereiste kolommen en de selectie van het eerste volledig passende werkblad ve
 
 Een Excel-foutcel zoals `#N/A` wordt als lege waarde ingelezen. De webui registreert per rij welke vereiste kolommen een foutcel bevatten en meldt die onder **Datakwaliteit** als *Foutcel in bron*, met de kolomnaam als sleutel. Datakwaliteit onderzoekt `manualRows` (paragraaf 4.3). Een foutcel in een regel die het systeemfilter heeft herkend, verschijnt daarom niet als *Foutcel in bron*. Een rij die alleen uit foutcellen bestaat wordt net als een volledig lege rij overgeslagen.
 
-Een lege of niet-numerieke `Tijdsduur (min.)` vormt in **Auditlogica** onder *Duurverdeling* samen één categorie `(leeg of ongeldig)`, die achteraan de verdeling staat. Dezelfde regels tellen onder **Datakwaliteit** mee als *Ongeldige duur*.
+Een lege of niet-numerieke `Tijdsduur (min.)` vormt in **Auditlogica** onder *Duurverdeling* samen één categorie `(leeg of ongeldig)`, die achteraan de verdeling staat. Dezelfde regels tellen onder **Datakwaliteit** mee als *Ongeldige duur*. Bij een duur van 30 of 600 minuten toont de tabel `Bekend patroon`. De ingestelde toegangstermijn voor her-escalaties (standaard 840 minuten) krijgt het label `Aangenomen toegang`. Valt die termijn samen met een bekend patroon, dan toont de tabel `Patroon en aanname`. Deze labels veranderen niet welke regels als systeemmelding tellen.
 
 ### 3.1 Sleutels en normalisatie
 
@@ -355,7 +355,7 @@ Deze bereiken kunnen verschillen wanneer op de eerste of laatste dagen alleen sy
 
 ## 7. Tijdstippen en toegangstermijn
 
-De datumparser ondersteunt numerieke Excel-datums in het 1900-datumsysteem, datumtijdtekst zoals `01-05-2026, 09:30:00` en de ondersteunde ISO-vorm zonder tijdzone. Onmogelijke kalenderdatums en kloktijden worden afgewezen. Een datum zonder tijd, zoals `01-05-2026`, wordt niet herkend en telt daarom als ongeldige startdatum. Bij een bestand met het 1904-datumsysteem toont de webui een foutmelding.
+De datumparser ondersteunt numerieke Excel-datums in het 1900-datumsysteem, datumtijdtekst zoals `01-05-2026, 09:30:00` en de ondersteunde ISO-vorm zonder tijdzone. Numerieke Excel-datums worden voor de analyse afgerond op de dichtstbijzijnde hele seconde. Rond middernacht kan de afgeronde tijd daardoor op de volgende dag vallen. Onmogelijke kalenderdatums en kloktijden worden afgewezen. Een datum zonder tijd, zoals `01-05-2026`, wordt niet herkend en telt daarom als ongeldige startdatum. Bij een bestand met het 1904-datumsysteem toont de webui een foutmelding.
 
 De webui gebruikt de kloktijden uit de export, onafhankelijk van de tijdzone van de browser. De tijdzone van de bron wordt niet vastgesteld en tijdstippen worden niet omgerekend. Tijdsverschillen rond de overgang tussen zomer- en wintertijd zijn daardoor onzeker. Ook gebeurtenissen die plaatsvonden vóór het begin van de export zijn niet bekend.
 
@@ -611,7 +611,7 @@ topteamaandeel       = 100 × regels van het topteam met reden R / alle regels m
 
 Deze percentages tonen welk deel van alle registraties met een bepaalde reden afkomstig is van de betreffende medewerker of het betreffende team. Ze tonen niet welk deel van het totale werk of alle escalaties van die medewerker uit deze reden bestaat. Een hoog aandeel kan bijvoorbeeld ontstaan doordat een medewerker in het algemeen veel escalaties registreert.
 
-Wanneer meerdere medewerkers of teams de eerste plaats delen, toont de webui degene die het eerst wordt aangetroffen. Ontbrekende medewerkersleutels en ontbrekende teams tellen niet mee in `Unieke medewerkers`, `Unieke teams` of de topselecties, maar blijven wel in het regeltotaal van de reden staan. Bij `Top medewerker` toont de webui de meest voorkomende medewerkersnaam, met de medewerkersleutel als terugval.
+Wanneer meerdere medewerkers of teams de eerste plaats delen, toont de webui degene die het eerst wordt aangetroffen. Ontbrekende medewerkersleutels en ontbrekende teams tellen niet mee in `Unieke medewerkers`, `Unieke teams` of de topselecties, maar blijven wel in het regeltotaal van de reden staan. Bij `Top medewerker` toont de webui de meest voorkomende medewerkersnaam, met de medewerkersleutel als terugval. Bij gelijke weergavenamen voor verschillende medewerkers voegt de webui de sleutel aan de naam toe. Het HTML-rapport toont dezelfde uitkomst.
 
 ## 12. Doorklikken en exports
 
@@ -632,7 +632,7 @@ De webui koppelt berekende uitkomsten aan de bronregels waarop ze zijn gebaseerd
 
 De detailweergave bevat Excel-rijnummers, bronvelden en auditcontext. Waar nodig toont de webui ook verwijzingen naar eerdere regels of duplicaten.
 
-De getoonde bronwaarden zijn de waarden zoals de webui ze heeft ingelezen. Witruimte aan het begin en einde kan al zijn verwijderd. Numerieke Excel-datums blijven in de bronvelden als getal staan. Bewaar daarom de oorspronkelijke Excel-export wanneer je de originele celweergave wilt controleren.
+De getoonde bronwaarden zijn de waarden zoals de webui ze heeft ingelezen. Witruimte aan het begin en einde kan al zijn verwijderd. Numerieke Excel-datums blijven in de bronvelden als getal staan. In de webtabel **Aandachtspunten** sorteren `Gestart op` en `Geactiveerd op` op het geparseerde tijdstip, ook als getallen en datumtekst door elkaar staan. Ontbrekende en ongeldige tijdstippen blijven in beide sorteerrichtingen onderaan. Bewaar daarom de oorspronkelijke Excel-export wanneer je de originele celweergave wilt controleren.
 
 ### Zoeken en filteren in bronregeldetails
 
