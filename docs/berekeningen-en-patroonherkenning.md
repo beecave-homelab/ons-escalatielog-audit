@@ -2,7 +2,7 @@
 title: Berekeningen, tellingen en patroonherkenning
 applies_to: escalatielog-audit-webui.html
 tags: [escalatielogs, audit, functioneel-beheer]
-updated: 2026-10-26
+updated: 2026-11-29
 ---
 
 ## Berekeningen, tellingen en patroonherkenning
@@ -619,7 +619,7 @@ De webui koppelt berekende uitkomsten aan de bronregels waarop ze zijn gebaseerd
 | -- | -- |
 | Kerncijfer of auditflowstap | Bronregels die bijdragen aan de getoonde populatie; een uniek-personencijfer opent dus meerdere regels per persoon |
 | Signaal of thema | Regels met dat signaal of minimaal één signaal binnen het thema |
-| Balk, heatmapcel of medewerkerpunt | De bijbehorende regels voor die categorie, tijdcombinatie of medewerker |
+| Balk, heatmapcel of medewerkerpunt | De bijbehorende regels voor die categorie, tijdcombinatie of alle medewerkers op dat punt |
 | Medewerker-, cliënt-, team- of andere aggregatieregel | Alle bijdragende auditregels voor die tabelregel, niet automatisch alleen de aangeklikte celmaat |
 | Her-escalatie-aandachtspunt | De nieuwe regel plus de geselecteerde eerdere activatie als die is gevonden |
 | Burst of cliëntcluster | Alleen de regels binnen het geselecteerde venster |
@@ -649,7 +649,7 @@ Zoeken is gedebounceerd: de tabel wordt pas herbouwd nadat het typen circa 150 m
 
 ### Grafieken en topselecties
 
-De scatterplot toont het escalatievolume tegenover het aantal herkenbare unieke cliënten. Punten kunnen elkaar overlappen. In het medewerkersoverzicht kun je alle medewerkers afzonderlijk bekijken.
+De scatterplot toont het totale escalatievolume tegenover het aantal herkenbare unieke cliënten, met een referentielijn op `y = x`. Een punt boven die lijn wijst op meer escalaties dan herkenbare unieke cliënten, bijvoorbeeld door herhaling, locatie-escalaties of ontbrekende cliëntnummers. Medewerkers met exact dezelfde waarden worden gegroepeerd tot één punt met teller; klikken op dat punt opent alle bijbehorende bronregels. In het medewerkersoverzicht kun je alle medewerkers afzonderlijk bekijken.
 
 De balkgrafieken op Overzicht tonen alleen een topselectie. Ze hoeven daarom niet alle categorieën uit de analyse te bevatten.
 
@@ -783,7 +783,7 @@ Hoofdtabbladen en de subtabs van Verdieping gebruiken gekoppelde `tablist`-, `ta
 
 De kolomkoppen van `tableWidget` bevatten native sorteerknoppen. Enter of spatie sorteert de volledige gefilterde set; de huidige richting staat in `aria-sort` en een zichtbare pijl. Sorteren, zoeken en filteren blijven uitsluitend weergavefuncties en veranderen geen analyse-uitkomsten. Het zoekveld noemt de betreffende tabel.
 
-Gedeelde actiemeldingen worden eenmaal aangekondigd via de statusregel in het uploadvak (`role="status"`, `aria-live="polite"`). Zichtbare kopieën bij de exportacties en instellingen hebben geen eigen live region en zijn voor schermlezers verborgen. Succesmeldingen blijven ook in tekst herkenbaar en gebruiken de bestaande succesopmaak.
+Gedeelde actiemeldingen worden eenmaal aangekondigd via de statusregel in het uploadvak (`role="status"`, `aria-live="polite"`). Zichtbare kopieën bij de exportacties en instellingen hebben geen eigen live region en zijn voor schermlezers verborgen. Succesmeldingen blijven ook in tekst herkenbaar en gebruiken de bestaande succesopmaak. Na een geslaagde analyse blijft de bestandsbalk compact, maar foutmeldingen in de statusregel verschijnen leesbaar in plaats van verborgen.
 
 Bij ongeldige numerieke instellingen noemt de melding het zichtbare label en het toegestane bereik. Het instellingenpaneel opent, het eerste ongeldige veld krijgt focus en `aria-invalid="true"`. Het veld verwijst naar de bereiktoelichting. Zodra die invoer geldig is, verdwijnt de markering; er wordt nog geen analyse of instelling toegepast. Een geldige instellingenimport verwijdert eveneens eerdere foutmarkeringen. Deze bediening verandert geen drempels of analysecriteria.
 

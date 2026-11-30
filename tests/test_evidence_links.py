@@ -74,8 +74,12 @@ CHECK_JS = r"""() => {
       rows:r.auditRows.filter(x=>x.started?.weekday===[1,2,3,4,5,6,0][Math.floor(i/24)]&&x.started.hour===i%24)}),
     ()=>'Ruwe telling per weekdag en uur. Ongeldige datums zijn uitgesloten.');
   check('scatter','#employeeScatter .scatter-dot',
-    (i,el)=>({title:el.title,x:r.employees[i],
-      rows:r.auditRows.filter(y=>employeeKey(y)===(r.employees[i].Medewerkernummer||r.employees[i].Gebruikersnaam||r.employees[i].Medewerker))}),
+    (i,el)=>{const g=r.evidence.scatterGroups[i];
+      const keys=new Set(g.employees.map(x=>x.Medewerkernummer||x.Gebruikersnaam||x.Medewerker));
+      return {title:el.title,rows:g.employees.flatMap(x=>{
+        const k=x.Medewerkernummer||x.Gebruikersnaam||x.Medewerker;
+        return r.auditRows.filter(y=>employeeKey(y)===k);
+      }),keys:keys.size};},
     ()=>brief);
   for(let i=0;i<3;i++){const rows=[r.time.dates,r.time.hours,r.time.weekdays][i];
     check(`timeChart${i}`,`#timeChart${i} .bar-row`,
@@ -84,6 +88,8 @@ CHECK_JS = r"""() => {
       ()=>'Ruwe telling; niet gecorrigeerd voor bezetting of exportdekking.');}
   openDrilldown=orig;
   out.employees=r.employees.length;
+  out.scatterGroups=r.evidence.scatterGroups.length;
+  out.scatterEmployees=r.evidence.scatterGroups.reduce((n,g)=>n+g.employees.length,0);
   return out;
 }"""
 
@@ -109,7 +115,8 @@ def test_drilldown_evidence_matches_reference_on_fixture(page):
     result = page.evaluate(CHECK_JS)
     assert result["mismatches"] == []
     assert result["counts"]["heatmap"] == 168
-    assert result["counts"]["scatter"] == result["employees"]
+    assert result["counts"]["scatter"] == result["scatterGroups"]
+    assert result["scatterEmployees"] == result["employees"]
     assert all(count > 0 for count in result["counts"].values())
 
 
