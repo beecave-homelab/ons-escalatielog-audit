@@ -472,8 +472,8 @@ def test_quality_evidence_survives_repeated_rendering(tmp_path: Path) -> None:
         browser.close()
 
 
-def test_placeholder_identifier_keys_preserve_complete_conflict_evidence() -> None:
-    """Placeholder keys must not crash or lose legacy conflict evidence."""
+def test_placeholder_identifier_keys_do_not_trigger_conflicts() -> None:
+    """Placeholder '-' keys do not crash or cause false identifier conflicts (#133)."""
     scenarios = [
         [{"employeeNumber": "-", "userName": "Alice"}, {"employeeNumber": "-", "userName": "Bob"}],
         [
@@ -503,16 +503,11 @@ def test_placeholder_identifier_keys_preserve_complete_conflict_evidence() -> No
                 const issues = state.result.quality;
                 const conflicts = issues.filter(i =>
                     i['Type issue'] === 'Identifierconflict' && i.Sleutel === '-');
-                const references = conflicts.map(i => i.__rows);
                 render();
                 render();
                 return {
                     missing: issues.some(i => i['Type issue'] === 'Ontbrekend/ongeldig veld'),
-                    conflicts: conflicts.map((i, index) => ({
-                        count: i.Aantal, rows: i.__rows.map(r => r.sourceRow),
-                        sameReference: i.__rows === references[index],
-                        nonEnumerable: !Object.keys(i).includes('__rows'),
-                    })),
+                    conflicts,
                 };
             }""",
                 rows,
@@ -520,14 +515,7 @@ def test_placeholder_identifier_keys_preserve_complete_conflict_evidence() -> No
             assert result["missing"] == any(
                 change.get("employeeNumber") == "-" for change in changes
             )
-            assert result["conflicts"]
-            for conflict in result["conflicts"]:
-                assert conflict == {
-                    "count": 2,
-                    "rows": [2, 3],
-                    "sameReference": True,
-                    "nonEnumerable": True,
-                }
+            assert result["conflicts"] == []
         assert not errors
         browser.close()
 

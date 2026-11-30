@@ -2,7 +2,7 @@
 title: Berekeningen, tellingen en patroonherkenning
 applies_to: escalatielog-audit-webui.html
 tags: [escalatielogs, audit, functioneel-beheer]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 ## Berekeningen, tellingen en patroonherkenning
@@ -23,7 +23,7 @@ De webui verwerkt per analyse één Excelbestand. Het zoekt in de eerste tien ri
 
 Alle berekeningen gebruiken de ingelezen export en de instellingen van de laatst uitgevoerde analyse.
 
-Zoeken, sorteren en filteren verandert alleen de tabelweergave. De auditpopulatie, berekeningen, grafieken en exports blijven gelijk.
+Zoeken, sorteren en filteren verandert alleen de tabelweergave. De auditpopulatie, berekeningen, grafieken en exports blijven gelijk. Tabelkolommen met Nederlandse datumtijden (`dd-mm-yyyy, hh:mm[:ss]`) of ondersteunde ISO-tijdstippen sorteren chronologisch over maand- en jaargrenzen heen.
 
 Dit document beschrijft het gedrag van de huidige implementatie. Het bevestigt geen leveranciersspecificaties, wettelijke verplichtingen of volledige naleving van normen. Controleer daarom de inrichting en beschikbare logging van Nedap Ons voordat je de uitkomsten inhoudelijk beoordeelt.
 
@@ -124,13 +124,13 @@ Een cliënt en locatie met hetzelfde nummer blijven hierdoor twee verschillende 
 
 De webui verwijdert witruimte aan het begin en einde van tekstwaarden.
 
-Bij escalatieredenen past de webui aanvullende normalisatie toe. De tekst wordt omgezet naar kleine letters en opeenvolgende spaties worden vervangen door één spatie. Dit geldt voor groepering en herkenning van systeemredenen.
+Bij escalatieredenen past de webui aanvullende normalisatie toe. De tekst wordt omgezet naar kleine letters en opeenvolgende spaties worden vervangen door één spatie. Een lege waarde of de losse plaatshouder `-` krijgt een lege genormaliseerde reden en telt niet als eigen reden of redenvariant. Dit geldt voor groepering en herkenning van systeemredenen.
 
 Synoniemen en inhoudelijk vergelijkbare redenen blijven afzonderlijke groepen. Teams en deskundigheden krijgen deze aanvullende normalisatie niet. Schrijfvarianten kunnen daardoor als aparte groepen verschijnen.
 
 In samenvattingen toont de webui vaak de meest voorkomende naam, teamwaarde of deskundigheid. Dit is uitsluitend een keuze voor de weergave en zegt niets over de actuele organisatorische indeling.
 
-Bij bursts en concentratie gebruikt de webui het team en de deskundigheid uit de eerste bijbehorende regel. Controleer de bronregels wanneer de context binnen een groep wisselt.
+Bij bursts en cliëntclusters leidt de webui de getoonde naam, teamwaarde en deskundigheid af via de meest voorkomende niet-lege waarde binnen de regels van het geselecteerde venster. Bij concentratie gebruikt de webui de meest voorkomende niet-lege waarden over alle auditregels van die medewerker. Controleer de bronregels wanneer de context binnen een groep wisselt.
 
 ### 3.2 Ontbrekende cliëntgegevens
 
@@ -293,21 +293,23 @@ De webui gebruikt voor iedere regel het geregistreerde team en de deskundigheid.
 
 ```text
 escalaties per waargenomen medewerker =
-  aantal auditregels van de groep / aantal herkenbare medewerkers in die groep
+  aantal auditregels van de groep met een herkenbare medewerkersleutel
+    / aantal herkenbare medewerkers in die groep
 ```
 
 De noemer bevat uitsluitend medewerkers die in de auditpopulatie voorkomen. Medewerkers zonder escalaties ontbreken. De export bevat bovendien geen volledige gegevens over FTE, gewerkte uren, diensten of caseload. De maat corrigeert daardoor niet voor teamomvang of werklast.
 
-Wanneer medewerkersleutels ontbreken, kan de teller auditregels bevatten waarvan de medewerkers niet in de noemer staan. De implementatie gebruikt technisch minimaal 1 als deler. Als er geen herkenbare medewerkers zijn, is de getoonde uitkomst geen bruikbaar gemiddelde.
+Regels zonder herkenbare medewerkersleutel tellen niet mee in de teller of noemer van dit gemiddelde. Als een groep geen herkenbare medewerkers bevat, blijft de cel leeg.
 
 Het nachtpercentage per deskundigheid wordt berekend als:
 
 ```text
 nachtpercentage =
-  aantal nachtregels / alle auditregels van de deskundigheid
+  aantal nachtregels
+    / aantal auditregels van de deskundigheid met een geldige startdatum
 ```
 
-Regels met een ongeldige startdatum blijven in de noemer staan, maar de webui kan ze niet als nachtregel herkennen. Controleer daarom eerst de datakwaliteit voordat je percentages tussen groepen vergelijkt.
+Regels met een ongeldige startdatum tellen niet mee in de noemer, omdat de webui ze niet als nacht- of dagregel kan indelen. Als geen enkele regel in de groep een geldige startdatum heeft, blijft de cel leeg. Controleer daarom eerst de datakwaliteit voordat je percentages tussen groepen vergelijkt.
 
 ### 6.4 Redenen
 
@@ -322,7 +324,7 @@ De tabel toont:
 
 De meest voorkomende tijdsduur is een beschrijvende waarde. De webui gebruikt deze niet om de geldigheidsduur van toegang vast te stellen.
 
-Ontbrekende redenen kunnen als lege categorie verschijnen. Niet alle samenvattingen behandelen ontbrekende waarden hetzelfde bij het tellen van unieke redenen. Gebruik daarom het tabblad **Redenen** en de bronregels wanneer ontbrekende waarden van belang zijn voor je vergelijking.
+Ontbrekende redenen, waaronder de losse plaatshouder `-`, verschijnen in **Redenen** en **Redengebruik** als `(leeg)`. Alle samenvattende tabellen sluiten lege redenen en `-` uit bij `Unieke redenen`. Bij `Meest voorkomende reden` groepeert de webui op de genormaliseerde reden en toont zij de meest voorkomende schrijfwijze binnen die groep.
 
 ### 6.5 Tijdpatronen
 
@@ -512,7 +514,7 @@ De webui groepeert medewerkers met een stabiele context vooraf per team, deskund
 | Volume / deskundigheid | Auditregels medewerker | Mediaan auditregels van andere vergelijkbare medewerkers met die deskundigheid |
 | Volume / team+deskundigheid | Auditregels medewerker | Mediaan auditregels van andere vergelijkbare medewerkers met die combinatie |
 
-De ratio blijft leeg bij te weinig peers of een mediaan van nul. Een ratio van 2 betekent dat de gemeten waarde binnen deze export tweemaal zo hoog is als de groepsmediaan, maar niet dat de werklast of het risico tweemaal zo hoog is.
+De ratio blijft leeg bij te weinig peers of een mediaan van nul. Een ratio van 2 betekent dat de gemeten waarde binnen deze export tweemaal zo hoog is als de groepsmediaan, maar niet dat de werklast of het risico tweemaal zo hoog is. De tabel sorteert standaard aflopend op `Ratio volume / team+deskundigheid`, met terugval op `Ratio volume / team`, daarna `Ratio volume / deskundigheid`, en bij gelijke stand aflopend op `Escalaties`.
 
 **Rekenvoorbeeld**
 
@@ -596,7 +598,7 @@ top-3 cliëntaandeel =
 
 Bij gemengde doelen gebruikt de webui doeltype en doel-ID als sleutel. Het cliëntaandeel gebruikt alleen cliënt-ID's. Pogingen zonder herkenbaar doel blijven meetellen in het totale escalatievolume, maar niet in de teller of noemer van deze percentages. Een lege noemer levert een lege cel op.
 
-Bij drie of minder herkenbare doelen is het top-3 aandeel automatisch 100%. Beoordeel het percentage daarom samen met het totale aantal regels, het aantal unieke doelen en de ontbrekende doelen. Een hoge concentratie kan passen bij een vaste cliëntgroep, terwijl een brede spreiding juist kan passen bij de functie van een medewerker.
+Bij drie of minder herkenbare doelen is het top-3 aandeel automatisch 100%. Beoordeel het percentage daarom samen met het totale aantal regels, het aantal unieke doelen en de ontbrekende doelen. Een hoge concentratie kan passen bij een vaste cliëntgroep, terwijl een brede spreiding juist kan passen bij de functie van een medewerker. De tabel sorteert standaard oplopend op `Top-3 cliëntaandeel %` (inclusief `0%`), met lege waarden onderaan, en bij gelijke stand aflopend op `Unieke cliënten`.
 
 ### 11.5 Redengebruik
 
@@ -609,7 +611,7 @@ topteamaandeel       = 100 × regels van het topteam met reden R / alle regels m
 
 Deze percentages tonen welk deel van alle registraties met een bepaalde reden afkomstig is van de betreffende medewerker of het betreffende team. Ze tonen niet welk deel van het totale werk of alle escalaties van die medewerker uit deze reden bestaat. Een hoog aandeel kan bijvoorbeeld ontstaan doordat een medewerker in het algemeen veel escalaties registreert.
 
-Wanneer meerdere medewerkers of teams de eerste plaats delen, toont de webui degene die het eerst wordt aangetroffen. Ontbrekende medewerkersleutels en teams kunnen samen als onbekende groep meetellen. Beschouw zo'n groep niet als één geïdentificeerde medewerker of één werkelijk team.
+Wanneer meerdere medewerkers of teams de eerste plaats delen, toont de webui degene die het eerst wordt aangetroffen. Ontbrekende medewerkersleutels en ontbrekende teams tellen niet mee in `Unieke medewerkers`, `Unieke teams` of de topselecties, maar blijven wel in het regeltotaal van de reden staan. Bij `Top medewerker` toont de webui de meest voorkomende medewerkersnaam, met de medewerkersleutel als terugval.
 
 ## 12. Doorklikken en exports
 
