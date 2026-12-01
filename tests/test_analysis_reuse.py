@@ -4,11 +4,16 @@ import pytest
 from playwright.sync_api import sync_playwright
 from test_report_layout import ROOT, STANDARD_FIXTURE, launch_browser
 
-# Frozen reference from main 14e797a: the original full search loops.
+# Reference full search loops (updated for #133 fallback sorting and window metadata).
 REFERENCES = r"""
 function referencePeers(employees,
 rows,
 s){
+const peerRank=x=>{
+for(const c of ['Ratio volume / team+deskundigheid',
+'Ratio volume / team',
+'Ratio volume / deskundigheid'])if(x[c]!==''&&Number.isFinite(Number(x[c])))return Number(x[c]);
+return -1;};
 const contexts=new Map();
 for(const r of rows){
 const k=employeeKey(r);
@@ -98,9 +103,8 @@ return bindEmployeeKey(out,
 e.__key);
 }
 ).sort((a,
-b)=>(Number(b['Ratio volume / team+deskundigheid'])||
-0)-(Number(a['Ratio volume / team+deskundigheid'])||
-0));
+b)=>peerRank(b)-peerRank(a)||
+b.Escalaties-a.Escalaties);
 }
 function referenceBursts(rows,
 s){
@@ -140,13 +144,12 @@ if(!best||
 candidate.count>best.count||
 (candidate.count===best.count&&candidate.targets>best.targets))best=candidate}
 if(best&&best.count>=s.burstThreshold){
-const first=events[0];
 out.push(bindEmployeeKey({
-Medewerker:first.userName||
+Medewerker:mostCommon(best.rows.map(r=>r.userName))||
 k,
-Medewerkernummer:first.employeeNumber,
-Team:first.employeeTeam,
-Deskundigheid:first.expertise,
+Medewerkernummer:mostCommon(best.rows.map(r=>r.employeeNumber)),
+Team:mostCommon(best.rows.map(r=>r.employeeTeam)),
+Deskundigheid:mostCommon(best.rows.map(r=>r.expertise)),
 'Max escalaties in venster':best.count,
 'Unieke doelen in venster':best.targets,
 'Unieke cliënten in venster':best.clients,
@@ -205,9 +208,8 @@ candidate.emps>best.emps||
 (candidate.emps===best.emps&&candidate.teams===best.teams&&candidate.count>best.count)))best=candidate}
 if(best&&(best.emps>=s.clientClusterEmployeeThreshold||
 best.teams>=s.clientClusterTeamThreshold)){
-const r0=events[0];
 out.push({
-Cliënt:r0.targetName||
+Cliënt:mostCommon(best.rows.map(r=>r.targetName))||
 cid,
 Cliëntnummer:cid,
 'Escalaties in venster':best.count,

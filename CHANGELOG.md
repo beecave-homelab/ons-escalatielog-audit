@@ -4,6 +4,20 @@ Alle noemenswaardige wijzigingen aan dit project worden in dit bestand vastgeleg
 
 ## [Nog niet uitgebracht]
 
+## [0.22.1] - 2026-11-30
+
+### Opgelost
+
+- Sluit ontbrekende medewerkersleutels en ontbrekende teams uit van `Unieke medewerkers`, `Unieke teams` en topselecties in **Redengebruik**, zodat de aantallen aansluiten op **Redenen**, en toon bij `Top medewerker` de meest voorkomende naam. Gebruik de sleutel als terugval en voeg die toe bij naamgenoten (#133).
+- Behandel de losse plaatshouder `-` ook bij sleutels in **Datakwaliteit** (`addSet`) en bij `reasonNorm` als ontbrekend, zodat `-` geen vals `Identifierconflict` of aparte redengroep veroorzaakt (#133).
+- Sluit lege en ontbrekende redenen in alle aggregatietabellen uit bij `Unieke redenen` en bepaal `Meest voorkomende reden` op genormaliseerde redenen met weergave van de meest voorkomende schrijfwijze (#133).
+- Bereken `Escalaties per waargenomen medewerker` in **Teams** en **Deskundigheden** alleen over regels met een herkenbare medewerkersleutel (lege cel bij 0 medewerkers) en gebruik bij `Nacht %` in **Deskundigheden** het aantal regels met een geldige starttijd als noemer (lege cel bij 0 geldige starttijden) (#133).
+- Leid weergavemetadata bij bursts en cliëntclusters af via `mostCommon()` over de regels van het geselecteerde venster en gebruik `mostCommon()` in **Concentratie** in plaats van de eerst aangetroffen regel (#133).
+- Sorteer Nederlandse datumtijdstrings (`dd-mm-yyyy, hh:mm[:ss]`) en ondersteunde ISO-tijdstippen chronologisch in tabellen, zodat datums over maand- en jaargrenzen in de juiste volgorde staan. In **Aandachtspunten** geldt dat ook als Excel-serienummers en datumtekst door elkaar staan (#133).
+- Rond numerieke Excel-datums af op hele seconden, ook als het afgeronde tijdstip op de volgende dag valt (#133).
+- Onderscheid in **Auditlogica** de bekende bronduren van 30 en 600 minuten van de ingestelde toegangstermijn voor her-escalatie (standaard 840 minuten) (#133).
+- Voeg terugvalsortering toe in **Peeranalyse** (`Ratio volume / team+deskundigheid`, daarna `Ratio volume / team`, daarna `Ratio volume / deskundigheid` en `Escalaties`) en voorkom dat `Top-3 cliëntaandeel % = 0` in **Concentratie** als lege cel achteraan sorteert (#133).
+
 ## [0.22.0] - 2026-11-28
 
 ### Gewijzigd
