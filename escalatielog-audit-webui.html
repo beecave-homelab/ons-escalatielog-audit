@@ -632,7 +632,7 @@ button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1480px;mar
     </div>
     <script>
 'use strict';
-const APP_VERSION='0.22.1';const EXPLANATION_CSS=document.getElementById('explanationStyles').textContent;
+const APP_VERSION='0.23.0';const EXPLANATION_CSS=document.getElementById('explanationStyles').textContent;
 
 const REQUIRED_HEADERS = [
   'Gebruiker','Medewerkernummer','Medewerkersteam','Deskundigheid medewerker','Gebruikersnaam',
@@ -1030,6 +1030,7 @@ function attentionRows(rows,explain=false){return rows.map(r=>{const out={
   'Doeltype':r.targetType,'Cliënt/doel':r.targetName,'Doel-ID':r.targetId,'Hoofdlocatie':r.clientLocation,'Gestart op':r.startedRaw,'Geactiveerd op':r.activatedRaw,
   'Signalen':r.signals.join('; '),'Her-escalatie sinds activatie (min.)':r.reEscalationMinutes??'','Activatievertraging (min.)':r.activationDelay??''
 };if(explain)out['Waarom deze prioriteit']=r.__explanation?.priority.reason||'';Object.defineProperties(out,{__sourceRow:{value:r.sourceRow},__sortEpochs:{value:{'Gestart op':r.started?.epoch??null,'Geactiveerd op':r.activated?.epoch??null}}});return out})}
+const EMPLOYEE_COLUMNS=['Medewerker','Team','Deskundigheid','Escalaties','Unieke cliënten','Regels met signalen','Niet geactiveerd','Nacht','Her-escalaties actieve toegang','Max per dag','Actieve dagen','Medewerkernummer','Gebruikersnaam','Unieke locaties','Unieke redenen','Weekend','Eerste escalatie','Laatste escalatie'];
 function renderTables(r){
   $('#attentionBadge').textContent=`${fmt(r.attention.length)} regels`; $('#systemBadge').textContent=`${fmt(r.systemRows.length)} uitgesloten`;
   $('#priorityGuidance').innerHTML=priorityGuidanceHtml();
@@ -1038,7 +1039,7 @@ function renderTables(r){
     const selected=r.auditRows.find(x=>x.sourceRow===Number(row.__sourceRow));const rows=r.auditRows.filter(x=>x.sourceRow===selected?.sourceRow||x.sourceRow===selected?.previousSourceRow);
     return {title:`Aandachtspunt · Excel-rij ${row.__sourceRow}`,subtitle:'Geselecteerde bronregel, plus de eerdere activatie waarop een her-escalatie is gebaseerd wanneer van toepassing.',rows,explanation:attentionExplanationHtml(selected)};
   }});
-  tableWidget('#employeesTable',r.employees,{search:true,filterCols:['Team','Deskundigheid'],colOrder:['Medewerker','Team','Deskundigheid','Escalaties','Unieke cliënten','Regels met signalen','Niet geactiveerd','Nacht','Her-escalaties actieve toegang','Max per dag','Actieve dagen','Medewerkernummer'],drilldown:row=>{
+  tableWidget('#employeesTable',r.employees,{search:true,filterCols:['Team','Deskundigheid'],csvExport:{label:'Medewerkers CSV',suffix:'medewerkers'},colOrder:EMPLOYEE_COLUMNS,drilldown:row=>{
     const key=row.__key;
     const rows=r.auditRows.filter(x=>employeeKey(x)===key);
     return {title:`Medewerker · ${row.Medewerker||row.Medewerkernummer||'Onbekend'}`,subtitle:`Alle ${rows.length} handmatige auditregels die aan deze medewerker bijdragen.`,rows};
@@ -1127,15 +1128,15 @@ const FILTER_ALL_LABELS={Controleprioriteit:'Alle prioriteiten',Team:'Alle teams
 const filterAllLabel=c=>FILTER_ALL_LABELS[c]||`Alle ${c.toLowerCase()}`;
 const TABLE_ID_COLS=new Set(['Excel-rij','Medewerkernummer','Cliëntnummer','Locatie-ID','Doel-ID']);
 function tableWidget(selector,data,opt={}){
-  const root=$(selector); if(!data.length){root.innerHTML='<div class="empty">Geen gegevens.</div>';return}
-  const rawCols=Object.keys(data[0]).filter(k=>!k.startsWith('__')&&data.some(r=>r[k]!==undefined));
+  const root=$(selector); if(!data.length&&!opt.csvExport){root.innerHTML='<div class="empty">Geen gegevens.</div>';return}
+  const rawCols=data.length?Object.keys(data[0]).filter(k=>!k.startsWith('__')&&data.some(r=>r[k]!==undefined)):(opt.colOrder||[]);
   const cols=opt.colOrder?[...opt.colOrder.filter(c=>rawCols.includes(c)),...rawCols.filter(c=>!opt.colOrder.includes(c))]:rawCols;
   const numCols=new Set(cols.filter(c=>!TABLE_ID_COLS.has(c)&&!c.startsWith('Top-3 ')&&data.some(r=>r[c]!==''&&r[c]!==null&&r[c]!==undefined)&&data.every(r=>{const v=r[c];return v===''||v===null||v===undefined||(typeof v==='number'&&Number.isFinite(v));})));
   let filtered=[...data],sortCol=null,sortDir=1,limit=RENDER_ROW_LIMIT;
   const tableName=opt.label||root.closest('.card')?.querySelector('h2,h3')?.textContent.trim()||'resultaten';
   const searchTexts=new Map(data.map(row=>[row,rowSearchText(row)]));
   const filterHtml=(opt.filterCols||[]).filter(c=>cols.includes(c)).map(c=>{const vals=unique(data.map(r=>clean(r[c])).filter(Boolean)).sort((a,b)=>a.localeCompare(b,'nl',{numeric:true,sensitivity:'base'}));return `<select class="field compact column-filter" data-filter-col="${esc(c)}" aria-label="Filter op ${esc(c)}"><option value="">${esc(filterAllLabel(c))}</option>${vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select>`}).join('');
-  root.innerHTML=`<div class="table-toolbar">${opt.search?`<input class="field table-search" aria-label="Zoek in tabel ${esc(tableName)}" placeholder="Zoeken…">`:''}${opt.signalFilter?'<select class="field signal-filter" aria-label="Filter op signaal"><option value="">Alle signalen</option>'+Object.keys(SIGNAL_META).map(s=>`<option>${esc(s)}</option>`).join('')+'</select>':''}${filterHtml}${opt.drilldown?'<span class="drill-hint">Klik op een regel voor bronregels</span>':''}<span class="count-label"></span></div><div class="table-wrap ${opt.signalFilter?'audit-table':''} ${opt.drilldown?'drillable':''}"><table><thead><tr>${cols.map(c=>`<th data-col="${esc(c)}" aria-sort="none"${numCols.has(c)?' class="num"':''}><button type="button" class="sort-button" aria-label="Sorteer op ${esc(c)}">${esc(c)}<span class="sort-indicator" aria-hidden="true">↕</span></button></th>`).join('')}</tr></thead><tbody></tbody></table></div>`;
+  root.innerHTML=`<div class="table-toolbar">${opt.csvExport?`<button type="button" class="btn table-csv">${esc(opt.csvExport.label)}</button>`:''}${opt.search?`<input class="field table-search" aria-label="Zoek in tabel ${esc(tableName)}" placeholder="Zoeken…">`:''}${opt.signalFilter?'<select class="field signal-filter" aria-label="Filter op signaal"><option value="">Alle signalen</option>'+Object.keys(SIGNAL_META).map(s=>`<option>${esc(s)}</option>`).join('')+'</select>':''}${filterHtml}${opt.drilldown?'<span class="drill-hint">Klik op een regel voor bronregels</span>':''}<span class="count-label"></span></div><div class="table-wrap ${opt.signalFilter?'audit-table':''} ${opt.drilldown?'drillable':''}"><table><thead><tr>${cols.map(c=>`<th data-col="${esc(c)}" aria-sort="none"${numCols.has(c)?' class="num"':''}><button type="button" class="sort-button" aria-label="Sorteer op ${esc(c)}">${esc(c)}<span class="sort-indicator" aria-hidden="true">↕</span></button></th>`).join('')}</tr></thead><tbody></tbody></table></div>`;
   const search=root.querySelector('.table-search'),sig=root.querySelector('.signal-filter'),colFilters=[...root.querySelectorAll('.column-filter')],tbody=root.querySelector('tbody'),count=root.querySelector('.count-label');
   const issuePill=v=>v==='Foutcel in bron'||v==='Identifierconflict'?'danger':v==='Ontbrekend/ongeldig veld'||v==='Tijd/duur'?'alert':'basic';
   const apply=()=>{root.querySelectorAll('th').forEach(th=>{const selected=th.dataset.col===sortCol;th.setAttribute('aria-sort',selected?(sortDir===1?'ascending':'descending'):'none');th.querySelector('.sort-indicator').textContent=selected?(sortDir===1?'↑':'↓'):'↕';});const q=norm(search?.value||''),sv=sig?.value||'';filtered=data.filter(row=>(!q||searchTexts.get(row).includes(q))&&(!sv||String(row.Signalen||'').split('; ').includes(sv))&&colFilters.every(f=>!f.value||clean(row[f.dataset.filterCol])===f.value));if(sortCol)filtered.sort((a,b)=>compareTableRows(a,b,sortCol,sortDir));count.textContent=`${fmt(filtered.length)} van ${fmt(data.length)}`;tbody.innerHTML=filtered.slice(0,limit).map((row,i)=>{const pc=row.Controleprioriteit?`priority-${priorityClass(row.Controleprioriteit)}`:'';const title=opt.drilldown?' title="Klik om de onderliggende bronregels te bekijken"':'';return `<tr class="${pc}" ${opt.drilldown?'tabindex="0" role="button"':''} data-row-index="${i}"${title}>${cols.map(c=>{const v=row[c]??'';if(c==='Signalen')return `<td class="wrap">${String(v).split('; ').filter(Boolean).map(x=>`<span class="pill ${signalCategory(x)}">${esc(x)}</span>`).join('')}</td>`;if(c==='Controleprioriteit')return `<td><span class="pill ${priorityClass(v)}">${esc(v)}</span></td>`;if(c==='Status')return `<td><span class="pill ${v==='Controleren'?'alert':'basic'}">${esc(v)}</span></td>`;if(c==='Type issue')return `<td><span class="pill ${issuePill(v)}">${esc(v)}</span></td>`;const cls=[];if(numCols.has(c)&&v!=='')cls.push('num');else if(String(v).length>45)cls.push('wrap');return `<td${cls.length?` class="${cls.join(' ')}"`:''}>${valueCellHtml(row,c)}</td>`}).join('')}</tr>`}).join('')+(filtered.length>limit?moreRowsButton(filtered.length-limit,filtered.length):'')};
@@ -1144,6 +1145,7 @@ function tableWidget(selector,data,opt={}){
   tbody.addEventListener('click',e=>{const btn=e.target.closest('.more-rows-btn');if(btn){limit+=RENDER_ROW_LIMIT;apply();return}});
   if(opt.drilldown)tbody.addEventListener('click',e=>{const tr=e.target.closest('tr[data-row-index]');if(!tr)return;const row=filtered[Number(tr.dataset.rowIndex)];if(!row)return;const detail=opt.drilldown(row);if(detail?.rows)openDrilldown(detail.title,detail.rows,detail.subtitle,detail.system===true,detail.explanation||'')});
   if(opt.drilldown)tbody.addEventListener('keydown',e=>{if(e.target.closest('.more-rows'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.closest('tr')?.click();}});
+  root.querySelector('.table-csv')?.addEventListener('click',()=>{apply();downloadBlob(`${exportBaseName()}_${opt.csvExport.suffix}.csv`,toCsv(filtered,cols),'text/csv;charset=utf-8')});
   apply();
 }
 function compareTableRows(a,b,col,dir){if(a.__sortEpochs&&Object.prototype.hasOwnProperty.call(a.__sortEpochs,col)){const x=a.__sortEpochs[col],y=b.__sortEpochs[col];return x===null?(y===null?0:1):y===null?-1:(x-y)*dir}return compare(a[col],b[col])*dir}
@@ -1238,7 +1240,7 @@ function exportSettings(){let next;try{next=readSettings()}catch(e){setStatus('E
 function importSettings(file){const reader=new FileReader();reader.onload=()=>{try{const obj=JSON.parse(reader.result);validateImportedSettings(obj);for(const [k,,,t] of SETTINGS_SCHEMA){const el=$(`#set-${k}`);if(!el)continue;if(t==='switch')el.checked=obj.settings[k];else el.value=String(obj.settings[k]);el.removeAttribute('aria-invalid');}delete $('#settingsStatus').dataset.invalidField;setStatus('Instellingen geïmporteerd. Klik op '+(state.result?'Analyse opnieuw uitvoeren':'Analyse uitvoeren')+' om ze toe te passen.','ok');}catch(e){setStatus('Importeren mislukt: '+e.message,'error');}};reader.onerror=()=>setStatus('Importeren mislukt: het bestand kon niet worden gelezen.','error');reader.readAsText(file);}
 
 function downloadBlob(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function toCsv(rows){if(!rows.length)return '';const cols=Object.keys(rows[0]);const q=v=>{let x=String(v??'');const t=x.trim();if(/^[=+@]/.test(t)||(t.startsWith('-')&&t!=='-'&&!/^-\d+([.,]\d+)?$/.test(t)))x="'"+x;return `"${x.replaceAll('"','""')}"`};return '\ufeff'+[cols.map(q).join(';'),...rows.map(r=>cols.map(c=>q(r[c])).join(';'))].join('\r\n')}
+function toCsv(rows,cols=Object.keys(rows[0]||{})){if(!cols.length)return '';const q=v=>{let x=String(v??'');const t=x.trim();if(/^[=+@]/.test(t)||(t.startsWith('-')&&t!=='-'&&!/^-\d+([.,]\d+)?$/.test(t)))x="'"+x;return `"${x.replaceAll('"','""')}"`};return '\ufeff'+[cols.map(q).join(';'),...rows.map(r=>cols.map(c=>q(r[c])).join(';'))].join('\r\n')}
 function fileDate(d){return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`}
 function fileTime(d){return `${String(d.getHours()).padStart(2,'0')}-${String(d.getMinutes()).padStart(2,'0')}`}
 function analysisPeriod(){

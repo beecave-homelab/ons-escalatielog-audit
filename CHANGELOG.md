@@ -4,6 +4,12 @@ Alle noemenswaardige wijzigingen aan dit project worden in dit bestand vastgeleg
 
 ## [Nog niet uitgebracht]
 
+## [0.23.0] - 2026-12-02
+
+### Toegevoegd
+
+- Voeg **Medewerkers CSV** toe aan het medewerkersoverzicht. De lokale export volgt de gecombineerde zoekterm, team- en deskundigheidsfilters, sorteervolgorde en kolomvolgorde van de tabel. Alle passende medewerkers worden opgenomen, ook voorbij de weergavelimiet; bij een lege selectie bevat het bestand alleen kolomkoppen (#139).
+
 ## [0.22.1] - 2026-11-30
 
 ### Opgelost
