@@ -89,7 +89,7 @@ def test_employee_csv__matches_table_filters_sort_and_pending_search(page):
     with page.expect_download() as info:
         page.evaluate("""() => {
           document.querySelector('#employeesTable .table-search').dispatchEvent(new Event('input'));
-          document.querySelector('#employeesTable .table-csv').click();
+          document.querySelector('#employeesCsvBtn').click();
         }""")
     rows = list(
         csv.reader(io.StringIO(info.value.path().read_text(encoding="utf-8-sig")), delimiter=";")
