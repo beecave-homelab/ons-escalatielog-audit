@@ -235,7 +235,7 @@ def test_empty_analysis_and_standard_fixture(page, tmp_path: Path):
         page.locator("#reportBtn").click()
     download.value.save_as(report)
     page.goto(report.as_uri())
-    assert page.locator("#s-tijd td").all_text_contents() == ["0"] * 168
+    assert page.locator("#s-tijd table.heat td").all_text_contents() == ["0"] * 168
     assert "Fictief" in page.locator("#s-herescalatie").text_content()
     assert "Geen gegevens" in page.locator("#s-bursts").text_content()
     assert "Geen gegevens" in page.locator("#s-concentratie").text_content()
