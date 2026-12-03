@@ -6,105 +6,56 @@ from test_report_layout import ROOT, STANDARD_FIXTURE, launch_browser
 
 # Reference full search loops (updated for #133 fallback sorting and window metadata).
 REFERENCES = r"""
-function referencePeers(employees,
-rows,
-s){
-const peerRank=x=>{
-for(const c of ['Ratio volume / team+deskundigheid',
-'Ratio volume / team',
-'Ratio volume / deskundigheid'])if(x[c]!==''&&Number.isFinite(Number(x[c])))return Number(x[c]);
-return -1;};
-const contexts=new Map();
-for(const r of rows){
-const k=employeeKey(r);
-if(!contexts.has(k))contexts.set(k,
-{
-teams:new Set(),
-roles:new Set()}
-);
-const c=contexts.get(k);
-c.teams.add(hasValue(r.employeeTeam)?r.employeeTeam:'');
-c.roles.add(hasValue(r.expertise)?r.expertise:'');
-}
-const stable=e=>{
-const c=contexts.get(e.__key);
-return c&&c.teams.size===1&&c.roles.size===1&&hasValue(e.Team)&&hasValue(e.Deskundigheid)}
-;
-return employees.map(e=>{
-const eligible=stable(e),
-others=employees.filter(p=>p!==e&&stable(p));
-const t=eligible?others.filter(p=>p.Team===e.Team):[],
-d=eligible?others.filter(p=>p.Deskundigheid===e.Deskundigheid):[],
-b=t.filter(p=>p.Deskundigheid===e.Deskundigheid);
-const med=(a,
-key)=>a.length>=s.peerGroupMinSize?median(a.map(p=>p[key])):null;
-const tm=med(t,
-'Escalaties'),
-dm=med(d,
-'Escalaties'),
-bm=med(b,
-'Escalaties'),
-cm=med(t,
-'Unieke cliënten');
-const out={
-Medewerker:e.Medewerker,
-Medewerkernummer:e.Medewerkernummer,
-Gebruikersnaam:e.Gebruikersnaam,
-Team:e.Team,
-Deskundigheid:e.Deskundigheid,
-Escalaties:e.Escalaties,
-'Unieke cliënten':e['Unieke cliënten'],
-Vergelijkbaarheid:eligible?
-'Stabiele context; alleen waargenomen medewerkers':'Niet vergeleken: context ontbreekt of wisselt',
-'Team peers':t.length,
-'Teammediaan escalaties':tm??'',
-'Ratio volume / team':ratio(e.Escalaties,
-tm),
-'Teammediaan cliënten':cm??'',
-'Ratio cliënten / team':ratio(e['Unieke cliënten'],
-cm),
-'Deskundigheid peers':d.length,
-'Deskundigheidsmediaan escalaties':dm??'',
-'Ratio volume / deskundigheid':ratio(e.Escalaties,
-dm),
-'Team+deskundigheid peers':b.length,
-'Combinatiemediaan escalaties':bm??'',
-'Ratio volume / team+deskundigheid':ratio(e.Escalaties,
-bm)}
-;
-const missing=(count,
-base)=>!eligible?
-'Context ontbreekt of wisselt':count<s.peerGroupMinSize?
-`Te weinig peers: ${count} / minimum ${s.peerGroupMinSize}`:base===0?'Mediaan is nul':'';
-Object.defineProperty(out,
-'__ratioMissing',
-{
-value:{
-'Ratio volume / team':missing(t.length,
-tm),
-'Ratio cliënten / team':missing(t.length,
-cm),
-'Ratio volume / deskundigheid':missing(d.length,
-dm),
-'Ratio volume / team+deskundigheid':missing(b.length,
-bm)}
-,
-enumerable:false}
-);
-Object.defineProperty(out,
-'__peerKeys',
-{
-value:unique([e,
-...t,
-...d].map(x=>x.__key)),
-enumerable:false}
-);
-return bindEmployeeKey(out,
-e.__key);
-}
-).sort((a,
-b)=>peerRank(b)-peerRank(a)||
-b.Escalaties-a.Escalaties);
+function referencePeers(employees,rows,s){
+ const filled=(e,key)=>{
+   const values=rows.filter(r=>employeeKey(r)===e.__key).map(r=>r[key]);
+   return values.length>0&&hasValue(values[0])&&values.every(x=>x===values[0]);
+ };
+ const value=(e,key)=>key===PEER_DAY_RATE?e.__activeDayRate:e[key];
+ const metrics=[
+  ['team','Escalaties','Teammediaan escalaties','Q1 tot Q3 volume / team',
+    'Ratio volume / team'],
+  ['team','Unieke cliënten','Teammediaan cliënten','Q1 tot Q3 cliënten / team',
+    'Ratio cliënten / team'],
+  ['role','Escalaties','Deskundigheidsmediaan escalaties','Q1 tot Q3 volume / deskundigheid',
+    'Ratio volume / deskundigheid'],
+  ['both','Escalaties','Combinatiemediaan escalaties','Q1 tot Q3 volume / team+deskundigheid',
+    'Ratio volume / team+deskundigheid'],
+  ['team',PEER_DAY_RATE,'Teammediaan per actieve dag','Q1 tot Q3 per actieve dag / team',
+    'Ratio per actieve dag / team'],
+  ['role',PEER_DAY_RATE,'Deskundigheidsmediaan per actieve dag',
+    'Q1 tot Q3 per actieve dag / deskundigheid',
+    'Ratio per actieve dag / deskundigheid']
+ ];
+ return employees.map(e=>{
+   const team=filled(e,'employeeTeam'),role=filled(e,'expertise'),others=employees.filter(p=>p!==e);
+   const t=team?others.filter(p=>p.Team===e.Team&&filled(p,'employeeTeam')):[];
+   const d=role?others.filter(p=>p.Deskundigheid===e.Deskundigheid&&filled(p,'expertise')):[];
+   const b=t.filter(p=>d.includes(p));
+   const peerKeys=[...new Set([e,...t,...d].map(p=>p.__key))];
+   const stats={'Team peers':t.length,'Deskundigheid peers':d.length,
+     'Team+deskundigheid peers':b.length};
+   for(const [which,key,center,spread,ratioCol] of metrics){
+     const peers={team:t,role:d,both:b}[which];
+     const values=peers.map(p=>value(p,key)).filter(Number.isFinite).sort((a,b)=>a-b);
+     const own=value(e,key);
+     const med=values.length>=s.peerGroupMinSize?median(values):null;
+     const q=f=>{
+       const position=f*(values.length-1);
+       const integer=Math.floor(position),weight=position-integer;
+       return (1-weight)*values[integer]+weight*values[Math.ceil(position)];
+     };
+     stats[center]=med===null?'':round(med,2);
+     stats[spread]=med===null?'':`${fmt(round(q(.25),2))} tot ${fmt(round(q(.75),2))}`;
+     stats[ratioCol]=own===null||!med?'':round(own/med,2);
+     if(key===PEER_DAY_RATE){
+       const col=which==='team'
+         ?'Team peers met actieve dagen':'Deskundigheid peers met actieve dagen';
+       stats[col]=values.length;
+     }
+   }
+   return {key:e.__key,peerKeys,stats};
+ }).sort((a,b)=>a.key.localeCompare(b.key));
 }
 function referenceBursts(rows,
 s){
@@ -284,23 +235,28 @@ def test_windows__match_original_search_and_exact_source_order(page) -> None:
 
 @pytest.mark.parametrize("size", [0, 1, 2, 3, 4, 7, 12, 25])
 @pytest.mark.parametrize("minimum", [1, 2, 4])
-def test_peers__match_original_medians_context_and_evidence(page, size, minimum) -> None:
-    """Self-exclusion, even/odd medians, duplicates and varying context stay identical."""
+def test_peers__match_reference_distributions_context_and_evidence(page, size, minimum) -> None:
+    """Self-exclusion, tied quartiles, undated peers and independent contexts match a reference."""
     result = page.evaluate(
         """({size,minimum}) => {
-          const employees=Array.from({length:size},(_,i)=>bindEmployeeKey({
+          const employees=Array.from({length:size},(_,i)=>{const e=bindEmployeeKey({
             Medewerker:`Fictief ${i}`,Medewerkernummer:`E${i}`,Gebruikersnaam:`u${i}`,
             Team:['A','B','A||B'][i%3],Deskundigheid:['Zorg','Overig','B||Zorg'][Math.floor(i/3)%3],
-            Escalaties:[1,2,2,4,6][i%5],'Unieke cliënten':i%4},`E${i}`));
+            Escalaties:[1,2,2,4,6][i%5],'Unieke cliënten':i%4},`E${i}`);
+            Object.defineProperty(e,'__activeDayRate',{value:i%6?e.Escalaties/(1+i%3):null});
+            return e;});
           const rows=employees.flatMap((e,i)=>[{
             employeeNumber:e.__key,employeeTeam:e.Team,expertise:e.Deskundigheid},
             {employeeNumber:e.__key,employeeTeam:i%7===6?'Ander team':e.Team,
               expertise:i%5===4?'':e.Deskundigheid}]);
-          const serialize=peers=>peers.map(e=>({...e,key:e.__key,
-            peerKeys:e.__peerKeys,missing:e.__ratioMissing}));
           const s={...DEFAULT_SETTINGS,peerGroupMinSize:minimum};
-          return {actual:serialize(peerAnalysis(employees,rows,s)),
-            expected:serialize(referencePeers(employees,rows,s))};
+          const actual=peerAnalysis(employees,rows,s);
+          const expected=referencePeers(employees,rows,s);
+          return {actual:expected.map(({key,stats})=>{
+              const row=actual.find(x=>x.__key===key);
+              return {key,peerKeys:row.__peerKeys,stats:Object.fromEntries(
+                Object.keys(stats).map(col=>[col,row[col]]))};
+            }),expected};
         }""",
         {"size": size, "minimum": minimum},
     )
@@ -335,3 +291,44 @@ def test_priority__computed_once_and_reused_for_render_and_report(page) -> None:
     assert result["afterExports"] == result["afterAnalyze"]
     assert result["explanations"] and result["allCached"]
     assert result["rerun"] == result["rerunCount"]
+
+
+def test_peer_daily_intensity__uses_only_dated_rows_and_keeps_contexts_independent(page) -> None:
+    result = page.evaluate(
+        """() => {
+          const start=parseDate('2026-04-04T08:00:00');
+          const next=parseDate('2026-04-05T08:00:00');
+          const rows=[];
+          const add=(id,team,role,dates)=>{
+            for(const started of dates)rows.push({
+              employeeNumber:id,userName:id,employeeTeam:team,expertise:role,
+              started,signals:[],reEscalationMinutes:null
+            });
+          };
+          add('A','A-team','-', [start, start, next, null]);
+          add('B','A-team','Zorg',[start, next]);
+          add('C','A-team','Zorg',[start, start, start]);
+          add('D','A-team','Zorg',[null]);
+          add('E','A-team','Zorg',[start]);
+          add('E','B-team','Zorg',[next]);
+          const s={...DEFAULT_SETTINGS,peerGroupMinSize:2};
+          const employees=aggregateEmployees(rows,s);
+          const peers=peerAnalysis(employees,rows,s);
+          const a=peers.find(x=>x.__key==='A'),e=peers.find(x=>x.__key==='E');
+          const d=peers.find(x=>x.__key==='D');
+          return {
+            a:[a.Escalaties,a[PEER_DAY_RATE],a['Team peers'],a['Team peers met actieve dagen'],
+              a['Teammediaan per actieve dag'],a['Q1 tot Q3 per actieve dag / team'],
+              a['Ratio per actieve dag / team'],a['Ratio per actieve dag / deskundigheid']],
+            e:[e['Ratio per actieve dag / team'],e['Ratio per actieve dag / deskundigheid'],
+              e['Ratio volume / team+deskundigheid']],
+            d:[d[PEER_DAY_RATE],d['Ratio per actieve dag / team'],
+              d.__ratioMissing['Ratio per actieve dag / team']]
+          };
+        }"""
+    )
+    assert result == {
+        "a": [4, 1.5, 3, 2, 2, "1,5 tot 2,5", 0.75, ""],
+        "e": ["", 0.5, ""],
+        "d": ["", "", "Geen actieve dagen"],
+    }
