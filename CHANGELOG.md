@@ -4,11 +4,17 @@ Alle noemenswaardige wijzigingen aan dit project worden in dit bestand vastgeleg
 
 ## [Nog niet uitgebracht]
 
-## [0.24.0] - 2026-12-03
+## [0.25.0] - 2026-12-03
 
 ### Toegevoegd
 
 - Toon bij tijdpatronen ook weekdaggemiddelden en kalenderdekking, signaleer Nederlandse klokovergangen en gebruik hetzelfde waargenomen bronbereik in de webui en exports (#136).
+
+## [0.24.0] - 2026-12-03
+
+### Toegevoegd
+
+- Toon de middelste helft van de peerwaarden en escalaties per actieve dag. Toets team- en deskundigheidscontext afzonderlijk, zodat een ontbrekende of wisselende waarde de andere vergelijking niet uitsluit (#135).
 
 ## [0.23.0] - 2026-12-02
 

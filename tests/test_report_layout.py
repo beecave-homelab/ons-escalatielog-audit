@@ -475,7 +475,7 @@ def test_exported_report_tables_stay_aligned(tmp_path: Path) -> None:
         peer_guidance = page.locator("#peerGuidance")
         assert "waarde van de medewerker gedeeld door de mediaan" in peer_guidance.text_content()
         assert all(ratio in peer_guidance.text_content() for ratio in ("0,50", "1,00", "2,00"))
-        assert peer_guidance.locator("tbody tr").count() == 4
+        assert peer_guidance.locator("tbody tr").count() == 6
         peer_guidance.locator("details").evaluate("detail => detail.open = true")
         assert "13 escalaties ÷ mediaan 6 = ratio 2,17" in peer_guidance.text_content()
         webui_results = [inspect_webui_alignment(page, width) for width in (1280, 800)]
@@ -525,12 +525,16 @@ def test_exported_report_tables_stay_aligned(tmp_path: Path) -> None:
 
         report_guidance = page.locator(".peer-ratio-guidance")
         assert report_guidance.count() == 1
-        assert report_guidance.locator("tbody tr").count() == 4
+        assert report_guidance.locator("tbody tr").count() == 6
         assert "geen oordeel of risicoscore" in report_guidance.text_content()
         assert "13 escalaties ÷ mediaan 6 = ratio 2,17" in report_guidance.text_content()
         peer_section = page.locator("#s-peer")
         assert peer_section.locator(":scope > .peer-ratio-guidance").count() == 1
         assert report_guidance.evaluate("guidance => guidance.parentElement?.id") == "s-peer"
+        peer_headers = peer_section.locator("table:not(.peer-ratio-guidance table) thead th")
+        assert "Q1 tot Q3 volume / team" in peer_headers.all_text_contents()
+        assert "Ratio per actieve dag / deskundigheid" in peer_headers.all_text_contents()
+        assert "Escalaties per actieve dag" in page.locator("#s-medewerkers th").all_text_contents()
         peer_section.evaluate("section => section.open = false")
         assert not report_guidance.is_visible()
         peer_section.locator(":scope > summary").click()
