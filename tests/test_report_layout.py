@@ -558,7 +558,7 @@ def test_exported_report_tables_stay_aligned(tmp_path: Path) -> None:
               .reduce((sum, cell) => sum + (Number(cell.textContent) || 0), 0)"""
         )
         assert heat_sum == 24
-        peak_cell = tijd_section.locator("td").filter(has_text="24")
+        peak_cell = heat_tables.locator("td").filter(has_text="24")
         assert peak_cell.count() == 1
         assert (
             peak_cell.evaluate("cell => getComputedStyle(cell).backgroundColor")

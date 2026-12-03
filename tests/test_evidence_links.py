@@ -85,7 +85,8 @@ CHECK_JS = r"""() => {
     check(`timeChart${i}`,`#timeChart${i} .bar-row`,
       (j,el)=>({title:el.querySelector('.bar-label').textContent,k:rows[j],
         rows:r.auditRows.filter(x=>x.started&&(i===0?x.started.dateKey===rows[j].Datum:i===1?x.started.hour===j:x.started.weekday===[1,2,3,4,5,6,0][j]))}),
-      ()=>'Ruwe telling; niet gecorrigeerd voor bezetting of exportdekking.');}
+      ()=>i===2?'Bronregels achter het totaal; het daggemiddelde gebruikt de kalenderdagen '+
+        'van deze weekdag.':'Ruwe telling; niet gecorrigeerd voor bezetting of exportdekking.');}
   openDrilldown=orig;
   out.employees=r.employees.length;
   out.scatterGroups=r.evidence.scatterGroups.length;
