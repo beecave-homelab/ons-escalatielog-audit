@@ -2,7 +2,7 @@
 title: Berekeningen, tellingen en patroonherkenning
 applies_to: escalatielog-audit-webui.html
 tags: [escalatielogs, audit, functioneel-beheer]
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 ## Berekeningen, tellingen en patroonherkenning
@@ -268,14 +268,14 @@ De webui berekent per medewerkersleutel:
 - Het aantal auditregels.
 - Het aantal unieke herkenbare cliënten en locaties.
 - De gebruikte escalatieredenen.
-- Het aantal actieve dagen en het hoogste dagvolume.
+- Het aantal actieve dagen, escalaties per actieve dag en het hoogste dagvolume.
 - Niet-geactiveerde pogingen.
 - Nacht- en weekendregels.
 - Berekende her-escalaties.
 - Regels met signalen.
 - Het eerste en laatste geldige starttijdstip.
 
-Een actieve dag is een kalenderdag waarop minimaal één auditregel met een geldige startdatum voorkomt. Dit is niet hetzelfde als een gewerkte dag of dienst.
+Een actieve dag is een kalenderdag waarop minimaal één auditregel met een geldige startdatum voorkomt. Dit is niet hetzelfde als een gewerkte dag of dienst. Voor `Escalaties per actieve dag` deelt de webui het aantal auditregels met een geldige starttijd door het aantal actieve dagen. Ongedateerde regels tellen wel mee in het totale escalatievolume, maar kunnen niet aan een actieve dag worden toegerekend. Zonder actieve dagen blijft de nieuwe kolom leeg.
 
 Een medewerker kan in het overzicht over meerdere teams of deskundigheden zijn samengevat. Voor peervergelijkingen gelden daarom aanvullende voorwaarden.
 
@@ -491,19 +491,15 @@ In het referentiebestand overlappen verschillende signalen. `ONVOLLEDIG_CLIENTDO
 
 ### 11.1 Peervergelijking
 
-De webui kan een medewerker alleen met peers vergelijken wanneer alle bijbehorende auditregels precies één ingevuld team en één ingevulde deskundigheid bevatten.
+Een peer is een andere medewerker uit de auditpopulatie. De webui maakt maximaal drie groepen en toetst de context voor iedere groep apart:
 
-Als het team of de deskundigheid wisselt of een waarde ontbreekt, berekent de webui geen peer-ratio voor deze medewerker en wordt die medewerker ook niet als peer van andere medewerkers gebruikt.
+1. Team: alle auditregels van een medewerker bevatten hetzelfde ingevulde team. Ontbrekende of wisselende deskundigheid verandert deze vergelijking niet.
+2. Deskundigheid: alle auditregels bevatten dezelfde ingevulde deskundigheid. Ontbrekend of wisselend team verandert deze vergelijking niet.
+3. Team én deskundigheid: beide voorwaarden gelden tegelijk.
 
-Voor iedere vergelijkbare medewerker maakt de webui drie groepen met andere medewerkers:
+De voorwaarden gelden zowel voor de gekozen medewerker als voor de collega's in de vergelijkingsgroep. Een ontbrekende waarde, ook de plaatsaanduiding `-`, maakt de context voor die dimensie niet stabiel. Standaard moeten per vergelijking minimaal drie **andere** medewerkers een bruikbare waarde hebben. Voor de dagvergelijkingen tellen peers zonder actieve dagen niet mee.
 
-1. Medewerkers uit hetzelfde team.
-2. Medewerkers met dezelfde deskundigheid.
-3. Medewerkers met hetzelfde team én dezelfde deskundigheid.
-
-De medewerker zelf telt niet mee. Standaard moeten per groep minimaal drie **andere** medewerkers beschikbaar zijn.
-
-De webui groepeert medewerkers met een stabiele context vooraf per team, deskundigheid en combinatie. Per groep worden de waarden eenmaal gesorteerd. Voor iedere medewerker wordt precies diens eigen waarde uit de mediaanbepaling weggelaten, ook als meerdere medewerkers dezelfde waarde hebben. De webui bepaalt vervolgens de mediaan. Bij een oneven aantal peers is dit de middelste waarde. Bij een even aantal gebruikt de webui het gemiddelde van de twee middelste waarden.
+De webui sorteert per groep de waarden één keer. Voor de gekozen medewerker laat zij precies diens eigen waarde weg, ook bij gelijke waarden. Naast de mediaan toont de tabel het bereik Q1 tot Q3, de middelste helft van de peerwaarden. Voor elk kwartiel ligt de positie op `(n − 1) × q` in de oplopende reeks van `n` peerwaarden, met `q = 0,25` voor Q1 en `q = 0,75` voor Q3. Ligt die positie tussen twee waarden, dan wordt lineair geïnterpoleerd. Voor de mediaan geldt hetzelfde met `q = 0,50`. De webui rekent de dagratio's met ongeronde waarden en rondt de uitkomst af voor weergave.
 
 ![Beslisroute van medewerkerscontext naar een beschikbare peer-ratio](assets/peervergelijking.svg)
 
@@ -513,8 +509,10 @@ De webui groepeert medewerkers met een stabiele context vooraf per team, deskund
 | Cliënten / team | Unieke herkenbare cliënten medewerker | Mediaan unieke cliënten van andere vergelijkbare teamleden |
 | Volume / deskundigheid | Auditregels medewerker | Mediaan auditregels van andere vergelijkbare medewerkers met die deskundigheid |
 | Volume / team+deskundigheid | Auditregels medewerker | Mediaan auditregels van andere vergelijkbare medewerkers met die combinatie |
+| Per actieve dag / team | Escalaties per actieve dag van de medewerker | Mediaan van de waarden per actieve dag bij team-peers |
+| Per actieve dag / deskundigheid | Escalaties per actieve dag van de medewerker | Mediaan van de waarden per actieve dag bij deskundigheids-peers |
 
-De ratio blijft leeg bij te weinig peers of een mediaan van nul. Een ratio van 2 betekent dat de gemeten waarde binnen deze export tweemaal zo hoog is als de groepsmediaan, maar niet dat de werklast of het risico tweemaal zo hoog is. De tabel sorteert standaard aflopend op `Ratio volume / team+deskundigheid`, met terugval op `Ratio volume / team`, daarna `Ratio volume / deskundigheid`, en bij gelijke stand aflopend op `Escalaties`.
+De ratio blijft leeg bij te weinig geldige peers, een mediaan van nul of een ontbrekende eigen waarde. Een nulmediaan kan wel samen met Q1 en Q3 worden getoond. Een ratio van 2 betekent dat de gemeten waarde binnen deze export tweemaal zo hoog is als de groepsmediaan, maar niet dat de werklast of het risico tweemaal zo hoog is. De tabel sorteert standaard aflopend op `Ratio volume / team+deskundigheid`, met terugval op `Ratio volume / team`, daarna `Ratio volume / deskundigheid`, en bij gelijke stand aflopend op `Escalaties`.
 
 **Rekenvoorbeeld**
 
@@ -532,11 +530,11 @@ De webui corrigeert niet voor:
 
 Voor het nachtpercentage en het aantal cliënten per deskundigheid berekent de webui geen peer-ratio.
 
-Bij doorklikken toont de webui de bronregels van de medewerker en de gebruikte peers uit de team- en deskundigheidsgroepen. De combinatiegroep bestaat uit medewerkers die in beide groepen voorkomen. Daardoor bevat het bronregelvenster meer regels dan alleen de teller van één ratio.
+Bij doorklikken toont de webui de bronregels van de medewerker en de mogelijke peers uit de toepasselijke team- en deskundigheidsgroepen. De combinatiegroep bestaat uit medewerkers die in beide groepen voorkomen. Daardoor bevat het bronregelvenster meer regels dan alleen de teller van één ratio.
 
 De webui en het HTML-rapport tonen bij de peeranalysetabel:
 
-- De gebruikte formule en vier teller-noemercombinaties.
+- De gebruikte formule en zes teller-noemercombinaties.
 - Een rekenvoorbeeld.
 - De betekenis van de referentiewaarden `0,50`, `1,00` en `2,00`.
 - De beperkingen van de vergelijking.
