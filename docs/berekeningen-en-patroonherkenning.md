@@ -328,36 +328,19 @@ Ontbrekende redenen, waaronder de losse plaatshouder `-`, verschijnen in **Reden
 
 ### 6.5 Tijdpatronen
 
-De webui groepeert auditregels met een geldig starttijdstip per datum, uur en weekdag. De heatmap combineert weekdag en uur. Deze telling wordt vastgelegd in het analyseresultaat, zodat de heatmap in de webui en de weekdag/uur-matrix in het HTML-rapport dezelfde waarden tonen.
+Datum-, uur- en weekdagtotalen en de weekdag/uur-heatmap tellen uitsluitend auditregels met een geldig starttijdstip. Auditregels zonder geldig starttijdstip blijven in de auditpopulatie en worden apart vermeld. De som van alle matrixcellen plus het aantal zulke regels is gelijk aan de auditpopulatie. De heatmap in webui, HTML-rapport en PNG toont ruwe aantallen.
 
-Auditregels met een ongeldige startdatum blijven in de auditpopulatie, maar tellen niet mee bij tijdgebonden berekeningen. Het HTML-rapport vermeldt het aantal regels zonder geldige startdatum afzonderlijk.
+**Per weekdag** toont naast het totaal hoeveel kalenderdagen van dat type voorkomen vanaf de eerste tot en met de laatste geldige startdatum in de bronpopulatie. Het daggemiddelde deelt het weekdagtotaal door dat aantal kalenderdagen; de webui en het HTML-rapport tonen het afgerond op maximaal twee decimalen. Voor een weekdag die niet voorkomt in het waargenomen bereik is het gemiddelde niet beschikbaar. Een kalenderdag zonder auditregels telt als nul mee voor het gemiddelde, maar is geen bewijs van nul activiteit. Het gemiddelde corrigeert niet voor bezetting, duur van diensten of ontbrekende brondata.
 
-De volgende controle moet daarom kloppen:
+De datumgrafiek toont alleen datums met minimaal één geldige auditregel. **Tijdpatroon**, **Auditlogica** en de tijdsectie van het HTML-rapport vermelden hoeveel kalenderdagen in het bereik wel en geen auditregels hebben. Een ontbrekende dag kan bijvoorbeeld alleen systeemmeldingen bevatten, buiten de auditselectie vallen of ontbreken in de bron.
 
-```text
-som van alle matrixcellen + regels zonder geldige startdatum = auditpopulatie
-```
-
-De grafieken tonen ruwe aantallen en corrigeren niet voor:
-
-- Het aantal maandagen of zondagen in de export.
-- De bezetting van diensten.
-- Ontbrekende exportdagen.
-
-Het datumoverzicht bevat alleen dagen waarop auditregels met een geldige startdatum voorkomen. Een ontbrekende datum bewijst niet dat er die dag geen activiteit was. Het getoonde datumbereik loopt van het eerste tot het laatste geldige starttijdstip dat de webui vindt.
-
-De gebruikte populatie verschilt per onderdeel:
-
-- Het overzicht gebruikt de auditpopulatie.
-- Exportbestandsnamen en het HTML-rapport gebruiken de bronpopulatie.
-
-Deze bereiken kunnen verschillen wanneer op de eerste of laatste dagen alleen systeemregels voorkomen. Geen van beide bereiken bewijst dat de volledige bedoelde exportperiode aanwezig is.
+Het waargenomen datumbereik komt in webui, HTML-rapport, PNG en exportbestandsnamen uit dezelfde bronpopulatie, ook als op een grensdag alleen systeemregels staan. Het is geen bewijs van een volledige bedoelde exportperiode. Zonder geldige bronstartdatum is de kalenderdekking onbekend.
 
 ## 7. Tijdstippen en toegangstermijn
 
 De datumparser ondersteunt numerieke Excel-datums in het 1900-datumsysteem, datumtijdtekst zoals `01-05-2026, 09:30:00` en de ondersteunde ISO-vorm zonder tijdzone. Numerieke Excel-datums worden voor de analyse afgerond op de dichtstbijzijnde hele seconde. Rond middernacht kan de afgeronde tijd daardoor op de volgende dag vallen. Onmogelijke kalenderdatums en kloktijden worden afgewezen. Een datum zonder tijd, zoals `01-05-2026`, wordt niet herkend en telt daarom als ongeldige startdatum. Bij een bestand met het 1904-datumsysteem toont de webui een foutmelding.
 
-De webui gebruikt de kloktijden uit de export, onafhankelijk van de tijdzone van de browser. De tijdzone van de bron wordt niet vastgesteld en tijdstippen worden niet omgerekend. Tijdsverschillen rond de overgang tussen zomer- en wintertijd zijn daardoor onzeker. Ook gebeurtenissen die plaatsvonden vóór het begin van de export zijn niet bekend.
+De webui gebruikt de kloktijden uit de export, onafhankelijk van de tijdzone van de browser. De tijdzone van de bron wordt niet vastgesteld en tijdstippen worden niet omgerekend. Tijdsverschillen rond de overgang tussen zomer- en wintertijd zijn daardoor onzeker. **Auditlogica** en het HTML-rapport melden wanneer het waargenomen bronbereik de laatste zondag van maart (zomertijd) of oktober (wintertijd) omvat, inclusief grensdatums. Controleer rond 02:00–03:00 signalen over ongeldige activatie of activatievertraging aan de hand van de bron; de signalen en tijdrekenregels worden door de waarschuwing niet aangepast. Ook gebeurtenissen die plaatsvonden vóór het begin van de export zijn niet bekend.
 
 In het referentiebestand komen de volgende tijdsduren voor:
 
