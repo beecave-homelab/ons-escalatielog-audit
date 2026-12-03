@@ -2,7 +2,7 @@
 title: Berekeningen, tellingen en patroonherkenning
 applies_to: escalatielog-audit-webui.html
 tags: [escalatielogs, audit, functioneel-beheer]
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 
 ## Berekeningen, tellingen en patroonherkenning
@@ -656,6 +656,8 @@ De scatterplot toont het totale escalatievolume tegenover het aantal herkenbare 
 De balkgrafieken op Overzicht tonen alleen een topselectie. Ze hoeven daarom niet alle categorieën uit de analyse te bevatten.
 
 ### CSV-exports
+
+**Medewerkers CSV** bevat één rij per medewerker uit het gefilterde medewerkersoverzicht. Zoekterm, teamfilter en deskundigheidsfilter gelden samen. De CSV volgt de huidige sorteervolgorde en kolomvolgorde van de tabel en bevat alle passende medewerkers, ook wanneer de tabel slechts de eerste 500 toont. Bij een lege selectie worden alleen de kolomkoppen geëxporteerd. De onderliggende bronregels en interne medewerkerssleutels worden niet opgenomen. De export wordt lokaal in de browser gemaakt en verandert de analyse niet.
 
 **Aandachtspunten CSV** bevat alle aandachtspunten uit de analyse. De export wordt niet beperkt tot de regels die na filteren zichtbaar zijn. **Bronregels CSV** bevat de volledige geopende detailselectie. Zoektermen en kolomfilters in het dialoogvenster beperken deze export niet.
 

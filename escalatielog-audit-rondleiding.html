@@ -422,11 +422,12 @@ body.tour-active #tabs{position:sticky;top:var(--tour-banner-bottom,90px);z-inde
 </section>
 <section class="view" id="view-employees">
 <div class="card table-card">
-<div class="section-head" style="padding:16px 16px 0">
+<div class="section-head" style="padding:16px 16px 0;flex-wrap:wrap">
 <div>
 <h2>Medewerkers</h2>
 <p>Volume, cliëntspreiding en her-escalatiepatronen.</p>
 </div>
+<button type="button" class="btn ghost" id="employeesCsvBtn">Medewerkers CSV</button>
 </div>
 <div id="employeesTable"></div>
 </div>
@@ -629,7 +630,7 @@ body.tour-active #tabs{position:sticky;top:var(--tour-banner-bottom,90px);z-inde
 </div>
 <script>
 'use strict';
-const APP_VERSION='0.22.1';const EXPLANATION_CSS=document.getElementById('explanationStyles').textContent;
+const APP_VERSION='0.23.0';const EXPLANATION_CSS=document.getElementById('explanationStyles').textContent;
 
 const REQUIRED_HEADERS = [
   'Gebruiker','Medewerkernummer','Medewerkersteam','Deskundigheid medewerker','Gebruikersnaam',
@@ -1027,6 +1028,7 @@ function attentionRows(rows,explain=false){return rows.map(r=>{const out={
   'Doeltype':r.targetType,'Cliënt/doel':r.targetName,'Doel-ID':r.targetId,'Hoofdlocatie':r.clientLocation,'Gestart op':r.startedRaw,'Geactiveerd op':r.activatedRaw,
   'Signalen':r.signals.join('; '),'Her-escalatie sinds activatie (min.)':r.reEscalationMinutes??'','Activatievertraging (min.)':r.activationDelay??''
 };if(explain)out['Waarom deze prioriteit']=r.__explanation?.priority.reason||'';Object.defineProperties(out,{__sourceRow:{value:r.sourceRow},__sortEpochs:{value:{'Gestart op':r.started?.epoch??null,'Geactiveerd op':r.activated?.epoch??null}}});return out})}
+const EMPLOYEE_COLUMNS=['Medewerker','Team','Deskundigheid','Escalaties','Unieke cliënten','Regels met signalen','Niet geactiveerd','Nacht','Her-escalaties actieve toegang','Max per dag','Actieve dagen','Medewerkernummer','Gebruikersnaam','Unieke locaties','Unieke redenen','Weekend','Eerste escalatie','Laatste escalatie'];
 function renderTables(r){
   $('#attentionBadge').textContent=`${fmt(r.attention.length)} regels`; $('#systemBadge').textContent=`${fmt(r.systemRows.length)} uitgesloten`;
   $('#priorityGuidance').innerHTML=priorityGuidanceHtml();
@@ -1035,7 +1037,7 @@ function renderTables(r){
     const selected=r.auditRows.find(x=>x.sourceRow===Number(row.__sourceRow));const rows=r.auditRows.filter(x=>x.sourceRow===selected?.sourceRow||x.sourceRow===selected?.previousSourceRow);
     return {title:`Aandachtspunt · Excel-rij ${row.__sourceRow}`,subtitle:'Geselecteerde bronregel, plus de eerdere activatie waarop een her-escalatie is gebaseerd wanneer van toepassing.',rows,explanation:attentionExplanationHtml(selected)};
   }});
-  tableWidget('#employeesTable',r.employees,{search:true,filterCols:['Team','Deskundigheid'],colOrder:['Medewerker','Team','Deskundigheid','Escalaties','Unieke cliënten','Regels met signalen','Niet geactiveerd','Nacht','Her-escalaties actieve toegang','Max per dag','Actieve dagen','Medewerkernummer'],drilldown:row=>{
+  tableWidget('#employeesTable',r.employees,{search:true,filterCols:['Team','Deskundigheid'],csvExport:{button:'#employeesCsvBtn',suffix:'medewerkers'},colOrder:EMPLOYEE_COLUMNS,drilldown:row=>{
     const key=row.__key;
     const rows=r.auditRows.filter(x=>employeeKey(x)===key);
     return {title:`Medewerker · ${row.Medewerker||row.Medewerkernummer||'Onbekend'}`,subtitle:`Alle ${rows.length} handmatige auditregels die aan deze medewerker bijdragen.`,rows};
@@ -1124,8 +1126,8 @@ const FILTER_ALL_LABELS={Controleprioriteit:'Alle prioriteiten',Team:'Alle teams
 const filterAllLabel=c=>FILTER_ALL_LABELS[c]||`Alle ${c.toLowerCase()}`;
 const TABLE_ID_COLS=new Set(['Excel-rij','Medewerkernummer','Cliëntnummer','Locatie-ID','Doel-ID']);
 function tableWidget(selector,data,opt={}){
-  const root=$(selector); if(!data.length){root.innerHTML='<div class="empty">Geen gegevens.</div>';return}
-  const rawCols=Object.keys(data[0]).filter(k=>!k.startsWith('__')&&data.some(r=>r[k]!==undefined));
+  const root=$(selector); if(!data.length&&!opt.csvExport){root.innerHTML='<div class="empty">Geen gegevens.</div>';return}
+  const rawCols=data.length?Object.keys(data[0]).filter(k=>!k.startsWith('__')&&data.some(r=>r[k]!==undefined)):(opt.colOrder||[]);
   const cols=opt.colOrder?[...opt.colOrder.filter(c=>rawCols.includes(c)),...rawCols.filter(c=>!opt.colOrder.includes(c))]:rawCols;
   const numCols=new Set(cols.filter(c=>!TABLE_ID_COLS.has(c)&&!c.startsWith('Top-3 ')&&data.some(r=>r[c]!==''&&r[c]!==null&&r[c]!==undefined)&&data.every(r=>{const v=r[c];return v===''||v===null||v===undefined||(typeof v==='number'&&Number.isFinite(v));})));
   let filtered=[...data],sortCol=null,sortDir=1,limit=RENDER_ROW_LIMIT;
@@ -1141,6 +1143,7 @@ function tableWidget(selector,data,opt={}){
   tbody.addEventListener('click',e=>{const btn=e.target.closest('.more-rows-btn');if(btn){limit+=RENDER_ROW_LIMIT;apply();return}});
   if(opt.drilldown)tbody.addEventListener('click',e=>{const tr=e.target.closest('tr[data-row-index]');if(!tr)return;const row=filtered[Number(tr.dataset.rowIndex)];if(!row)return;const detail=opt.drilldown(row);if(detail?.rows)openDrilldown(detail.title,detail.rows,detail.subtitle,detail.system===true,detail.explanation||'')});
   if(opt.drilldown)tbody.addEventListener('keydown',e=>{if(e.target.closest('.more-rows'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.closest('tr')?.click();}});
+  if(opt.csvExport)$(opt.csvExport.button).onclick=()=>{apply();downloadBlob(`${exportBaseName()}_${opt.csvExport.suffix}.csv`,toCsv(filtered,cols),'text/csv;charset=utf-8')};
   apply();
 }
 function compareTableRows(a,b,col,dir){if(a.__sortEpochs&&Object.prototype.hasOwnProperty.call(a.__sortEpochs,col)){const x=a.__sortEpochs[col],y=b.__sortEpochs[col];return x===null?(y===null?0:1):y===null?-1:(x-y)*dir}return compare(a[col],b[col])*dir}
@@ -1235,7 +1238,7 @@ function exportSettings(){let next;try{next=readSettings()}catch(e){setStatus('E
 function importSettings(file){setStatus('Instellingen importeren is uitgeschakeld in de oefenomgeving.','error');}
 
 function downloadBlob(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function toCsv(rows){if(!rows.length)return '';const cols=Object.keys(rows[0]);const q=v=>{let x=String(v??'');const t=x.trim();if(/^[=+@]/.test(t)||(t.startsWith('-')&&t!=='-'&&!/^-\d+([.,]\d+)?$/.test(t)))x="'"+x;return `"${x.replaceAll('"','""')}"`};return '\ufeff'+[cols.map(q).join(';'),...rows.map(r=>cols.map(c=>q(r[c])).join(';'))].join('\r\n')}
+function toCsv(rows,cols=Object.keys(rows[0]||{})){if(!cols.length)return '';const q=v=>{let x=String(v??'');const t=x.trim();if(/^[=+@]/.test(t)||(t.startsWith('-')&&t!=='-'&&!/^-\d+([.,]\d+)?$/.test(t)))x="'"+x;return `"${x.replaceAll('"','""')}"`};return '\ufeff'+[cols.map(q).join(';'),...rows.map(r=>cols.map(c=>q(r[c])).join(';'))].join('\r\n')}
 function fileDate(d){return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`}
 function fileTime(d){return `${String(d.getHours()).padStart(2,'0')}-${String(d.getMinutes()).padStart(2,'0')}`}
 function analysisPeriod(){
@@ -1525,7 +1528,7 @@ const tourSteps = [
   {title:"Kies waar je begint met controleren", view:'overview', anchor: "#findingList", text:"De Top-X is een selectie van opvallende regels en patronen om te onderzoeken. Standaard zie je tien items. Bij elk item staat waarom de webui het selecteert. Het is geen lijst met bewezen overtredingen. Items kunnen dezelfde bronregels bevatten, dus tel hun aantallen niet op als afzonderlijke incidenten. Klik bij het eerste item op [[sources]] om de gegevens erachter te bekijken. Met [[next]] opent de rondleiding ze voor je. Je kunt het aantal items aanpassen van 1 tot en met 50."},
   {title:"Lees de gegevens achter een signaal", view:'overview', anchor: "#drillBody", drill:true, text:"Dit venster toont de bronregels die bij de gekozen opvallendheid horen. Het Excel-rijnummer helpt je dezelfde regel in het bronbestand terug te vinden. Vergelijk de medewerker, het doel, de reden en de tijdstippen. Een geregistreerde activatie bewijst niet dat iemand daarna dossiergegevens heeft bekeken. Controleer bij echte gegevens ook het rooster, de dossierlogging en de toelichting op de inzet. [[close]] sluit dit venster. [[restore]] opent het opnieuw. Met [[next]] ga je verder en sluit het venster."},
   {title:"Zoek een groep aandachtspunten", view:'attention', anchor: "#attentionTable", text:"Een signaal betekent dat een regel voldoet aan een ingestelde controleregel. NACHT betekent bijvoorbeeld dat de starttijd binnen het ingestelde nachtvenster valt. Dat zegt op zichzelf niets over de noodzaak van de toegang. Typ Medewerker in het zoekveld en kies NACHT bij het signaalfilter. Klik op een kolomkop om te sorteren. De teller toont hoeveel regels je nu ziet. Zoeken, filteren en sorteren veranderen alleen deze tabelweergave. De analyse en exports blijven gelijk. Terugkeren naar deze stap wist de tabelfilters."},
-  {title:"Bekijk de regels per medewerker", view:'employees', anchor: "#employeesTable", text:"Elke tabelregel vat de escalaties van één medewerker samen. Zoek een medewerker en klik op de regel om de bijbehorende bronregels te openen. Veel escalaties kunnen een reden zijn om verder te kijken. Het aantal is geen maat voor de ernst en bewijst geen onrechtmatige toegang. Vergelijk de cijfers met de taken en inzet van die medewerker. [[related]] opent [[deepdive]], met aanvullende vergelijkingen en patronen. [[restore]] brengt je terug naar deze tabel."},
+  {title:"Bekijk de regels per medewerker", view:'employees', anchor: "#employeesTable", text:"Elke tabelregel vat de escalaties van één medewerker samen. Zoek een medewerker en klik op de regel om de bijbehorende bronregels te openen. Met Medewerkers CSV download je het overzicht met de huidige zoekterm, team- en deskundigheidsfilters en sorteervolgorde. De CSV bevat alle passende medewerkers, ook voorbij de eerste 500 zichtbare regels. Bij een lege selectie bevat het bestand alleen kolomkoppen. Veel escalaties kunnen een reden zijn om verder te kijken. Het aantal is geen maat voor de ernst en bewijst geen onrechtmatige toegang. Vergelijk de cijfers met de taken en inzet van die medewerker. [[related]] opent [[deepdive]], met aanvullende vergelijkingen en patronen. [[restore]] brengt je terug naar deze tabel."},
   {title:"Bekijk de regels per cliënt", view:'clients', anchor: "#clientsTable", text:"Hier groepeert de webui escalaties met doeltype Cliënt op cliëntnummer. Een cliëntdoel is de cliënt op wie de escalatie betrekking heeft. De tabel laat zien hoeveel verschillende medewerkers en teams bij dat doel voorkomen. Klik op een regel om de bronregels te lezen. Veel betrokken medewerkers verklaren niet vanzelf waarom toegang nodig was. Regels zonder herkenbaar cliëntnummer kunnen niet aan een cliëntgroep worden gekoppeld. De tabel geeft daardoor niet altijd alle cliëntgerichte regels weer."},
   {title:"Vergelijk de geregistreerde teams", view:'teams', anchor: "#teamsTable", text:"Deze tabel groepeert de auditregels op het team dat in de export staat. Klik op een regel om te zien welke bronregels bijdragen aan de aantallen. Een groter team kan meer escalaties hebben doordat er meer medewerkers werken. Bekijk daarom ook de bezetting, taken en onderzochte periode. De export toont niet de volledige teambezetting. De geregistreerde teamnaam bewijst bovendien geen behandelrelatie tussen een medewerker en een cliënt."},
   {title:"Bekijk wanneer escalaties plaatsvinden", view:'time', anchor: "#timeCards", text:"De grafieken verdelen escalaties over datums, uren en weekdagen. Klik op een balk om de bijbehorende bronregels te bekijken. Een piek vertelt je wanneer er veel geregistreerde escalaties waren. Een nachtelijk tijdstip betekent niet dat de toegang onnodig was. Controleer of de export de hele onderzochte periode bevat en vergelijk het patroon met de bezetting en werkzaamheden. Zonder die informatie kun je geen oordeel over de zorgpraktijk aan de cijfers verbinden."},

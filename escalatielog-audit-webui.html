@@ -412,11 +412,12 @@ button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1480px;mar
         </section>
         <section class="view" id="view-employees">
           <div class="card table-card">
-            <div class="section-head" style="padding:16px 16px 0">
+            <div class="section-head" style="padding:16px 16px 0;flex-wrap:wrap">
               <div>
                 <h2>Medewerkers</h2>
                 <p>Volume, cliëntspreiding en her-escalatiepatronen.</p>
               </div>
+              <button type="button" class="btn ghost" id="employeesCsvBtn">Medewerkers CSV</button>
             </div>
             <div id="employeesTable"></div>
           </div>
@@ -632,7 +633,7 @@ button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1480px;mar
     </div>
     <script>
 'use strict';
-const APP_VERSION='0.22.1';const EXPLANATION_CSS=document.getElementById('explanationStyles').textContent;
+const APP_VERSION='0.23.0';const EXPLANATION_CSS=document.getElementById('explanationStyles').textContent;
 
 const REQUIRED_HEADERS = [
   'Gebruiker','Medewerkernummer','Medewerkersteam','Deskundigheid medewerker','Gebruikersnaam',
@@ -1030,6 +1031,7 @@ function attentionRows(rows,explain=false){return rows.map(r=>{const out={
   'Doeltype':r.targetType,'Cliënt/doel':r.targetName,'Doel-ID':r.targetId,'Hoofdlocatie':r.clientLocation,'Gestart op':r.startedRaw,'Geactiveerd op':r.activatedRaw,
   'Signalen':r.signals.join('; '),'Her-escalatie sinds activatie (min.)':r.reEscalationMinutes??'','Activatievertraging (min.)':r.activationDelay??''
 };if(explain)out['Waarom deze prioriteit']=r.__explanation?.priority.reason||'';Object.defineProperties(out,{__sourceRow:{value:r.sourceRow},__sortEpochs:{value:{'Gestart op':r.started?.epoch??null,'Geactiveerd op':r.activated?.epoch??null}}});return out})}
+const EMPLOYEE_COLUMNS=['Medewerker','Team','Deskundigheid','Escalaties','Unieke cliënten','Regels met signalen','Niet geactiveerd','Nacht','Her-escalaties actieve toegang','Max per dag','Actieve dagen','Medewerkernummer','Gebruikersnaam','Unieke locaties','Unieke redenen','Weekend','Eerste escalatie','Laatste escalatie'];
 function renderTables(r){
   $('#attentionBadge').textContent=`${fmt(r.attention.length)} regels`; $('#systemBadge').textContent=`${fmt(r.systemRows.length)} uitgesloten`;
   $('#priorityGuidance').innerHTML=priorityGuidanceHtml();
@@ -1038,7 +1040,7 @@ function renderTables(r){
     const selected=r.auditRows.find(x=>x.sourceRow===Number(row.__sourceRow));const rows=r.auditRows.filter(x=>x.sourceRow===selected?.sourceRow||x.sourceRow===selected?.previousSourceRow);
     return {title:`Aandachtspunt · Excel-rij ${row.__sourceRow}`,subtitle:'Geselecteerde bronregel, plus de eerdere activatie waarop een her-escalatie is gebaseerd wanneer van toepassing.',rows,explanation:attentionExplanationHtml(selected)};
   }});
-  tableWidget('#employeesTable',r.employees,{search:true,filterCols:['Team','Deskundigheid'],colOrder:['Medewerker','Team','Deskundigheid','Escalaties','Unieke cliënten','Regels met signalen','Niet geactiveerd','Nacht','Her-escalaties actieve toegang','Max per dag','Actieve dagen','Medewerkernummer'],drilldown:row=>{
+  tableWidget('#employeesTable',r.employees,{search:true,filterCols:['Team','Deskundigheid'],csvExport:{button:'#employeesCsvBtn',suffix:'medewerkers'},colOrder:EMPLOYEE_COLUMNS,drilldown:row=>{
     const key=row.__key;
     const rows=r.auditRows.filter(x=>employeeKey(x)===key);
     return {title:`Medewerker · ${row.Medewerker||row.Medewerkernummer||'Onbekend'}`,subtitle:`Alle ${rows.length} handmatige auditregels die aan deze medewerker bijdragen.`,rows};
@@ -1127,8 +1129,8 @@ const FILTER_ALL_LABELS={Controleprioriteit:'Alle prioriteiten',Team:'Alle teams
 const filterAllLabel=c=>FILTER_ALL_LABELS[c]||`Alle ${c.toLowerCase()}`;
 const TABLE_ID_COLS=new Set(['Excel-rij','Medewerkernummer','Cliëntnummer','Locatie-ID','Doel-ID']);
 function tableWidget(selector,data,opt={}){
-  const root=$(selector); if(!data.length){root.innerHTML='<div class="empty">Geen gegevens.</div>';return}
-  const rawCols=Object.keys(data[0]).filter(k=>!k.startsWith('__')&&data.some(r=>r[k]!==undefined));
+  const root=$(selector); if(!data.length&&!opt.csvExport){root.innerHTML='<div class="empty">Geen gegevens.</div>';return}
+  const rawCols=data.length?Object.keys(data[0]).filter(k=>!k.startsWith('__')&&data.some(r=>r[k]!==undefined)):(opt.colOrder||[]);
   const cols=opt.colOrder?[...opt.colOrder.filter(c=>rawCols.includes(c)),...rawCols.filter(c=>!opt.colOrder.includes(c))]:rawCols;
   const numCols=new Set(cols.filter(c=>!TABLE_ID_COLS.has(c)&&!c.startsWith('Top-3 ')&&data.some(r=>r[c]!==''&&r[c]!==null&&r[c]!==undefined)&&data.every(r=>{const v=r[c];return v===''||v===null||v===undefined||(typeof v==='number'&&Number.isFinite(v));})));
   let filtered=[...data],sortCol=null,sortDir=1,limit=RENDER_ROW_LIMIT;
@@ -1144,6 +1146,7 @@ function tableWidget(selector,data,opt={}){
   tbody.addEventListener('click',e=>{const btn=e.target.closest('.more-rows-btn');if(btn){limit+=RENDER_ROW_LIMIT;apply();return}});
   if(opt.drilldown)tbody.addEventListener('click',e=>{const tr=e.target.closest('tr[data-row-index]');if(!tr)return;const row=filtered[Number(tr.dataset.rowIndex)];if(!row)return;const detail=opt.drilldown(row);if(detail?.rows)openDrilldown(detail.title,detail.rows,detail.subtitle,detail.system===true,detail.explanation||'')});
   if(opt.drilldown)tbody.addEventListener('keydown',e=>{if(e.target.closest('.more-rows'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.closest('tr')?.click();}});
+  if(opt.csvExport)$(opt.csvExport.button).onclick=()=>{apply();downloadBlob(`${exportBaseName()}_${opt.csvExport.suffix}.csv`,toCsv(filtered,cols),'text/csv;charset=utf-8')};
   apply();
 }
 function compareTableRows(a,b,col,dir){if(a.__sortEpochs&&Object.prototype.hasOwnProperty.call(a.__sortEpochs,col)){const x=a.__sortEpochs[col],y=b.__sortEpochs[col];return x===null?(y===null?0:1):y===null?-1:(x-y)*dir}return compare(a[col],b[col])*dir}
@@ -1238,7 +1241,7 @@ function exportSettings(){let next;try{next=readSettings()}catch(e){setStatus('E
 function importSettings(file){const reader=new FileReader();reader.onload=()=>{try{const obj=JSON.parse(reader.result);validateImportedSettings(obj);for(const [k,,,t] of SETTINGS_SCHEMA){const el=$(`#set-${k}`);if(!el)continue;if(t==='switch')el.checked=obj.settings[k];else el.value=String(obj.settings[k]);el.removeAttribute('aria-invalid');}delete $('#settingsStatus').dataset.invalidField;setStatus('Instellingen geïmporteerd. Klik op '+(state.result?'Analyse opnieuw uitvoeren':'Analyse uitvoeren')+' om ze toe te passen.','ok');}catch(e){setStatus('Importeren mislukt: '+e.message,'error');}};reader.onerror=()=>setStatus('Importeren mislukt: het bestand kon niet worden gelezen.','error');reader.readAsText(file);}
 
 function downloadBlob(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function toCsv(rows){if(!rows.length)return '';const cols=Object.keys(rows[0]);const q=v=>{let x=String(v??'');const t=x.trim();if(/^[=+@]/.test(t)||(t.startsWith('-')&&t!=='-'&&!/^-\d+([.,]\d+)?$/.test(t)))x="'"+x;return `"${x.replaceAll('"','""')}"`};return '\ufeff'+[cols.map(q).join(';'),...rows.map(r=>cols.map(c=>q(r[c])).join(';'))].join('\r\n')}
+function toCsv(rows,cols=Object.keys(rows[0]||{})){if(!cols.length)return '';const q=v=>{let x=String(v??'');const t=x.trim();if(/^[=+@]/.test(t)||(t.startsWith('-')&&t!=='-'&&!/^-\d+([.,]\d+)?$/.test(t)))x="'"+x;return `"${x.replaceAll('"','""')}"`};return '\ufeff'+[cols.map(q).join(';'),...rows.map(r=>cols.map(c=>q(r[c])).join(';'))].join('\r\n')}
 function fileDate(d){return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`}
 function fileTime(d){return `${String(d.getHours()).padStart(2,'0')}-${String(d.getMinutes()).padStart(2,'0')}`}
 function analysisPeriod(){
