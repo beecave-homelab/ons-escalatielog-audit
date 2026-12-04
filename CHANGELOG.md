@@ -4,6 +4,12 @@ Alle noemenswaardige wijzigingen aan dit project worden in dit bestand vastgeleg
 
 ## [Nog niet uitgebracht]
 
+## [0.25.1] - 2026-12-04
+
+### Opgelost
+
+- Toon een decimale komma bij **Escalaties per actieve dag** in **Medewerkers** en **Peers**. De berekening, sortering en CSV-export veranderen niet (#144).
+
 ## [0.25.0] - 2026-12-03
 
 ### Toegevoegd

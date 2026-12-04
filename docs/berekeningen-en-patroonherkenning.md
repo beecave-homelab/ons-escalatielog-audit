@@ -2,7 +2,7 @@
 title: Berekeningen, tellingen en patroonherkenning
 applies_to: escalatielog-audit-webui.html
 tags: [escalatielogs, audit, functioneel-beheer]
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
 ## Berekeningen, tellingen en patroonherkenning
@@ -275,7 +275,7 @@ De webui berekent per medewerkersleutel:
 - Regels met signalen.
 - Het eerste en laatste geldige starttijdstip.
 
-Een actieve dag is een kalenderdag waarop minimaal één auditregel met een geldige startdatum voorkomt. Dit is niet hetzelfde als een gewerkte dag of dienst. Voor `Escalaties per actieve dag` deelt de webui het aantal auditregels met een geldige starttijd door het aantal actieve dagen. Ongedateerde regels tellen wel mee in het totale escalatievolume, maar kunnen niet aan een actieve dag worden toegerekend. Zonder actieve dagen blijft de nieuwe kolom leeg.
+Een actieve dag is een kalenderdag waarop minimaal één auditregel met een geldige startdatum voorkomt. Dit is niet hetzelfde als een gewerkte dag of dienst. Voor `Escalaties per actieve dag` deelt de webui het aantal auditregels met een geldige starttijd door het aantal actieve dagen. Ongedateerde regels tellen wel mee in het totale escalatievolume, maar kunnen niet aan een actieve dag worden toegerekend. Zonder actieve dagen blijft de kolom leeg. De tabellen **Medewerkers** en **Peers** tonen de waarde met een decimale komma. De berekening, numerieke sortering en CSV-notatie blijven gelijk.
 
 Een medewerker kan in het overzicht over meerdere teams of deskundigheden zijn samengevat. Voor peervergelijkingen gelden daarom aanvullende voorwaarden.
 
