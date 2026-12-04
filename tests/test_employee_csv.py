@@ -131,3 +131,33 @@ def test_employee_csv__uses_existing_csv_escaping(page):
     rows = download_csv(page)
     assert rows[1][0] == "'=SOM(1;2)"
     assert rows[1][1] == 'Team "A";\nTweede regel'
+
+
+def test_active_day_rate_uses_decimal_comma_in_tables_only(page):
+    page.evaluate(
+        """() => {
+          const values = [1.18, 1.2, 1.09, '', 0, 10.1];
+          ['employees', 'peers'].forEach(key => {
+            state.result[key].forEach((row, i) => { row[PEER_DAY_RATE] = values[i] ?? ''; });
+          });
+          renderTables(state.result);
+          renderDeepDive(state.result);
+        }"""
+    )
+    header = "Escalaties per actieve dag"
+    expected = ["1,18", "1,2", "1,09", "", "0", "10,1"]
+    for table, view in [("#employeesTable", "employees"), ("#peerTable", "deepdive")]:
+        page.locator(f'.tab[data-view="{view}"]').click()
+        grid = page.locator(table)
+        column = grid.locator("thead th").evaluate_all(
+            "(headers, col) => headers.findIndex(th => th.dataset.col === col)", header
+        )
+        cells = grid.locator(f"tbody tr td:nth-child({column + 1})")
+        assert cells.all_text_contents()[:6] == expected
+        grid.get_by_role("button", name=f"Sorteer op {header}", exact=True).click()
+        assert [v for v in cells.all_text_contents() if v] == ["0", "1,09", "1,18", "1,2", "10,1"]
+
+    page.locator('.tab[data-view="employees"]').click()
+    headers, *rows = download_csv(page)
+    raw = [row[headers.index(header)] for row in rows if row[headers.index(header)]]
+    assert raw == ["0", "1.09", "1.18", "1.2", "10.1"]
