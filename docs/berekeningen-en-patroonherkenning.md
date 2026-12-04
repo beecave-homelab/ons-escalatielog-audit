@@ -60,7 +60,7 @@ De webui verwacht 14 kolommen. De kolomkoppen moeten binnen de eerste tien rijen
 | `Deskundigheid medewerker` | Functiegroepen en peercontext | Geen maat voor inzet, bevoegdheid of caseload |
 | `Gebruikersnaam` | Tweede keuze voor medewerkeridentificatie en conflictcontrole | Eén account kan in de export aan meerdere nummers zijn gekoppeld |
 | `Escalatie reden` | Systeemfilter, redenverdeling en signalen | Opgegeven tekst verklaart niet zelfstandig de noodzaak |
-| `Tijdsduur (min.)` | Duurverdeling, datakwaliteit en optioneel duurfilter | Wordt niet gebruikt als toegangstermijn voor her-escalaties |
+| `Tijdsduur (min.)` | Duurverdeling, datakwaliteit en optioneel duurfilter | Optioneel als rekenaanname voor de termijn per eerdere activatie |
 | `Escalatiedoel type` | Onderscheid tussen cliënt- en locatiedoelen | Onbekende typen vragen controle |
 | `Escalatiedoel naam` | Leesbare weergave en volledigheidscontrole | Wordt niet gebruikt als cliënt- of locatiesleutel |
 | `Escalatiedoel identificatienummer` | Sleutel voor cliënt- of locatieanalyse | Ontbrekend ID verhindert analyse van dat specifieke doel |
@@ -352,9 +352,9 @@ In het referentiebestand komen de volgende tijdsduren voor:
 | 120 | 349 |
 | 840 | 383 |
 
-Voor her-escalaties gebruikt de webui daarnaast `activeAccessMinutes = 840`. Deze periode van 14 uur is een overgenomen functionele aanname voor triage. De export bevestigt niet dat toegang gedurende deze volledige periode geldig bleef of dat deze niet tussentijds is ingetrokken.
+Standaard rekent de webui voor her-escalaties met de vaste termijn van 840 minuten. Met **Gebruik de bronduur per activatie** rekent de webui vanaf de eerdere activatie met de positieve, geldige waarde uit `Tijdsduur (min.)`. Bij een ontbrekende, ongeldige of niet-positieve duur geldt alsnog de vaste termijn. Beide termijnen zijn aannames voor triage. De export bewijst niet hoelang de toegang werkelijk geldig bleef of wanneer die is ingetrokken.
 
-Controleer of de ingestelde toegangstermijn overeenkomt met de inrichting van Nedap Ons. Een onjuiste termijn verandert welke her-escalaties worden geselecteerd. Bewaar daarom bij iedere beoordeling de toegepaste instellingen.
+Gebruik de bronduur alleen als voor de betreffende exportroute is vastgesteld dat de kolom de bedoelde toegangstermijn aangeeft. Controleer ook de ingestelde vaste termijn aan de hand van de inrichting van Nedap Ons. Een onjuiste termijn verandert welke her-escalaties worden geselecteerd. Bewaar daarom bij iedere beoordeling de toegepaste instellingen.
 
 ## 8. Her-escalaties en activatievertraging
 
@@ -369,25 +369,25 @@ De webui gebruikt deze tijdsvoorwaarden:
 ```text
 start A <= start B
 start A <= activatie A <= start B
-0 <= start B - activatie A <= activeAccessMinutes
+0 <= start B - activatie A <= toegepaste termijn voor A
 ```
 
 Alle grenswaarden tellen mee. Als twee regels dezelfde starttijd hebben, beschouwt de webui de regel met het laagste Excel-rijnummer als de eerdere regel. Hierdoor is de uitkomst bij dezelfde invoer reproduceerbaar. Het bewijst niet welke gebeurtenis binnen die seconde werkelijk als eerste plaatsvond.
 
 Regel B hoeft zelf niet geactiveerd te zijn. Van alle passende eerdere regels gebruikt de webui de meest recente activatie die op het startmoment van B al beschikbaar was. Een eerdere poging die pas ná de start van B activeert, verdringt een al beschikbare activatie niet.
 
-Bij het aandachtspunt bewaart de webui het rijnummer van de geselecteerde eerdere regel. Dit nummer wordt bij doorklikken getoond. Zonder cliënt-ID, medewerkersleutel of startdatum kan de webui geen koppeling maken. Een activatie vóór de eigen start is voor deze controle geen geldige eerdere activatie.
+Bij het aandachtspunt zie je de geselecteerde eerdere bronregel en de toegepaste termijn: bronduur, terugvalwaarde of vaste instelling. Zonder cliënt-ID, medewerkersleutel of startdatum kan de webui geen koppeling maken. Een activatie vóór de eigen start is voor deze controle geen geldige eerdere activatie.
 
 ### 8.2 Zeer snelle her-escalatie
 
-Een zeer snelle her-escalatie is een aanvullend kenmerk van dezelfde geselecteerde relatie tussen A en B.
+Voor een zeer snelle her-escalatie zoekt de webui in alle eerdere geactiveerde regels die op het startmoment van B nog binnen hun toegangstermijn vallen. Het kan dus om een andere bronregel gaan dan bij de gewone her-escalatie.
 
 ```text
 her-escalatie volgens paragraaf 8.1
 en 0 <= start B - start A <= veryFastRepeatMinutes
 ```
 
-De standaardgrens is 5 minuten. De webui vergelijkt hiervoor de starttijd van B met de starttijd van de eerdere regel A die bij de actieve-toegangscontrole is geselecteerd. Het gaat dus niet om iedere willekeurige eerdere escalatiepoging. Een reeks niet-geactiveerde pogingen zonder geldige eerdere activatie krijgt op deze grond geen zeer-snel-signaal.
+De standaardgrens is 5 minuten, inclusief. Binnen de geldige kandidaten toont de webui de regel met de recentste starttijd; bij gelijke starttijden kiest ze de laagste Excel-rij. Zonder geldige eerdere activatie levert een reeks niet-geactiveerde pogingen geen her-escalatiesignaal op.
 
 ### 8.3 Activatievertraging
 
@@ -452,7 +452,7 @@ De webui kent alleen aan aandachtspunten een controleprioriteit toe.
 
 | Prioriteit | Regel |
 | -- | -- |
-| Hoog | Het ingeschakelde her-escalatiesignaal is aanwezig, of er zijn signalen uit minimaal drie thema's |
+| Hoog | Een ingeschakeld her-escalatiesignaal (gewoon of zeer snel) is aanwezig, of er zijn signalen uit minimaal drie thema's |
 | Midden | Twee thema's, zonder de bovenstaande hoge prioriteit |
 | Basis | Overige aandachtspunten |
 
@@ -604,7 +604,7 @@ De webui koppelt berekende uitkomsten aan de bronregels waarop ze zijn gebaseerd
 | Signaal of thema | Regels met dat signaal of minimaal één signaal binnen het thema |
 | Balk, heatmapcel of medewerkerpunt | De bijbehorende regels voor die categorie, tijdcombinatie of alle medewerkers op dat punt |
 | Medewerker-, cliënt-, team- of andere aggregatieregel | Alle bijdragende auditregels voor die tabelregel, niet automatisch alleen de aangeklikte celmaat |
-| Her-escalatie-aandachtspunt | De nieuwe regel plus de geselecteerde eerdere activatie als die is gevonden |
+| Her-escalatie-aandachtspunt | De nieuwe regel, de geselecteerde eerdere activatie en indien afwijkend de bronregel van het zeer-snel-signaal |
 | Burst of cliëntcluster | Alleen de regels binnen het geselecteerde venster |
 | Peerregel | Medewerker plus de gebruikte team- en deskundigheidspeers |
 | Datakwaliteit of auditlogica | De bijbehorende regels volgens de populatie van die controle |
@@ -705,7 +705,7 @@ De webui en het HTML-rapport gebruiken dezelfde presentatiehelpers, toegepaste i
 
 **Controleprioriteit**
 
-De prioriteitsberekening telt thema's, niet afzonderlijke signalen. Een ingeschakeld her-escalatiesignaal geeft prioriteit Hoog. Zonder dit signaal geldt:
+De prioriteitsberekening telt thema's, niet afzonderlijke signalen. Een gewoon of zeer snel her-escalatiesignaal geeft prioriteit Hoog. Zonder deze signalen geldt:
 
 - Minimaal drie thema's: Hoog.
 - Twee thema's: Midden.
@@ -717,7 +717,7 @@ De kolom *Waarom deze prioriteit* en het bronregeldetail tonen hoe de prioriteit
 
 **Her-escalatie**
 
-Het detail gebruikt `previousSourceRow`, de werkelijke start- en activatietijden en de toegepaste toegangstermijn. De schematische tijdlijn toont de gebeurtenissen in chronologische volgorde, maar is niet op schaal. De exacte tijdsafstanden vanaf Activatie A en Start A worden afzonderlijk in seconden getoond. De inclusieve eindgrens begint bij de activatie. De drempel voor zeer snelle her-escalatie vergelijkt de starttijden van beide regels.
+Het detail toont de geselecteerde eerdere activatie, de gebruikte toegangstermijn en de herkomst van die termijn. De schematische tijdlijn is niet op schaal. Bij een zeer snelle her-escalatie staat ook de bijbehorende Excel-rij en het exacte verschil tussen de starttijden. Als beide signalen op verschillende eerdere activaties steunen, zie je beide regels bij het aandachtspunt.
 
 Het HTML-rapport bevat een fictief voorbeeld met datum 01-01-2000, precies op de toegepaste eindgrens. Als het her-escalatiesignaal uitgeschakeld is, vermeldt het voorbeeld dat. De tijdlijnen bewijzen geen daadwerkelijke toegang of dossierinzage.
 
@@ -823,6 +823,7 @@ Het HTML-rapport bevat de waarden die daadwerkelijk bij de analyse zijn toegepas
 | Instelling | Standaard |
 | -- | -: |
 | `activeAccessMinutes` | 840 |
+| `useSourceAccessDuration` | Uit |
 | `veryFastRepeatMinutes` | 5 |
 | `nightStartHour` | 23 |
 | `nightEndHour` | 6 |
@@ -881,7 +882,7 @@ Bij ongeldige formulierwaarden verschijnt een foutmelding en wordt geen bestand 
 1. Geldige JSON met een object op het hoogste niveau.
 2. De verwachte `format`-naam.
 3. Een ondersteunde `schemaVersion`.
-4. Aanwezigheid van alle verwachte sleutels uit `SETTINGS_SCHEMA`.
+4. Aanwezigheid van alle verwachte sleutels. Alleen `useSourceAccessDuration` mag ontbreken in oudere bestanden; de optie staat dan uit.
 5. Afwezigheid van onbekende sleutels.
 6. Juiste typen: booleaanse waarden voor schakelaars, gehele getallen voor drempels.
 7. Waarden binnen het toegestane bereik: uren 0 tot 23, activatievertraging vanaf 0, overige drempels vanaf 1.

@@ -174,7 +174,7 @@ def test_analyze_is_pure_and_report_uses_result_settings(tmp_path: Path) -> None
         )
         html = export_report(page, tmp_path / "rapport-instellingen.html")
         assert settings_row(html, "Burstvenster (min.)") == "60"
-        assert "actieve toegang 840 min." in html
+        assert "Vaste toegangstermijn: 840 min." in html
         page.evaluate("render()")
         assert (
             "840 min. aangenomen toegang"

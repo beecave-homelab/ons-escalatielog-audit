@@ -4,6 +4,16 @@ Alle noemenswaardige wijzigingen aan dit project worden in dit bestand vastgeleg
 
 ## [Nog niet uitgebracht]
 
+## [0.26.0] - 2026-12-04
+
+### Toegevoegd
+
+- Kies of de her-escalatiecontrole de duur uit het log gebruikt. De vaste termijn blijft standaard en dient als terugval als de bronduur niet bruikbaar is. In het detail staat welke termijn is toegepast (#134).
+
+### Opgelost
+
+- Een latere activatie kan een eerdere snelle her-escalatie niet meer maskeren. Een zeer snelle her-escalatie krijgt ook prioriteit Hoog als het gewone her-escalatiesignaal uitstaat (#134).
+
 ## [0.25.1] - 2026-12-04
 
 ### Opgelost

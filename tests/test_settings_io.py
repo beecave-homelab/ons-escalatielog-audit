@@ -325,3 +325,32 @@ def test_import_then_rerun_applies_settings(tmp_path: Path) -> None:
         )
         assert night_after == 0
         browser.close()
+
+
+def test_source_duration_settings_roundtrip_and_legacy_default(tmp_path: Path) -> None:
+    with sync_playwright() as playwright:
+        browser = launch_browser(playwright)
+        page = browser.new_page(accept_downloads=True)
+        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        open_settings(page)
+        switch = page.locator("#set-useSourceAccessDuration")
+        expect(switch).not_to_be_checked()
+        switch.check()
+        with page.expect_download() as dl:
+            page.locator("#exportSettingsBtn").click()
+        saved = tmp_path / SETTINGS_FILE_NAME
+        dl.value.save_as(saved)
+        payload = json.loads(saved.read_text(encoding="utf-8"))
+        assert payload["settings"]["useSourceAccessDuration"] is True
+        switch.uncheck()
+        page.locator("#settingsFileInput").set_input_files(saved)
+        expect(switch).to_be_checked()
+        payload["settings"]["useSourceAccessDuration"] = None
+        page.locator("#settingsFileInput").set_input_files(_write_settings_json(tmp_path, payload))
+        expect(page.locator("#status")).to_contain_text("moet een booleaanse waarde zijn")
+        expect(switch).to_be_checked()
+        del payload["settings"]["useSourceAccessDuration"]
+        page.locator("#settingsFileInput").set_input_files(_write_settings_json(tmp_path, payload))
+        expect(switch).not_to_be_checked()
+        expect(page.locator("#status")).to_contain_text("Instellingen geïmporteerd")
+        browser.close()
