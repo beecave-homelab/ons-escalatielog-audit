@@ -135,7 +135,9 @@ def test_signal_filter_matches_whole_signal_names(page) -> None:
     signal_text = page.evaluate("SIGNAL_META.ZEER_SNELLE_HERESCALATIE")
     assert "vorige handmatige escalatie" not in signal_text
     assert "eerdere geactiveerde start" in signal_text
-    assert "ingestelde termijn" in signal_text
+    assert "aangenomen toegangstermijn" in signal_text
+    assert "geldige, positieve bronduur" in signal_text
+    assert "anders geldt de vaste termijn" in signal_text
     assert not errors
 
 
