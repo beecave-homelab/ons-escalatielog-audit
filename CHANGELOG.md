@@ -4,6 +4,12 @@ Alle noemenswaardige wijzigingen aan dit project worden in dit bestand vastgeleg
 
 ## [Nog niet uitgebracht]
 
+## [0.26.1] - 2026-12-04
+
+### Opgelost
+
+- Hoog dagvolume, veel cliënten per medewerker en veel medewerkers of teams per cliënt verhogen de controleprioriteit van een losse regel niet meer. De groepssignalen blijven zichtbaar als context (#137).
+
 ## [0.26.0] - 2026-12-04
 
 ### Toegevoegd

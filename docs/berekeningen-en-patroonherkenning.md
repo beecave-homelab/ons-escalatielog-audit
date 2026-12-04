@@ -448,7 +448,7 @@ De webui deelt signalen in vier controlethema's in.
 
 Het diagram toont drie van de vier thema's om de overlap leesbaar te houden. Ook datakwaliteit kan op dezelfde auditregel voorkomen als een of meer andere thema's. Een regel mag meetellen bij meerdere signalen en thema's, maar in **Aandachtspunten** telt iedere auditregel maar één keer.
 
-De webui kent alleen aan aandachtspunten een controleprioriteit toe.
+De webui kent alleen aan aandachtspunten een controleprioriteit toe. Hoog dagvolume, veel cliënten per medewerker en veel medewerkers of teams per cliënt blijven zichtbaar als groepscontext. Ze tellen mee in de signaaltellingen en de themakaart **Volume en spreiding**, maar niet voor de prioriteit van een losse regel. Een zeldzame reden kan wel meetellen voor dit thema.
 
 | Prioriteit | Regel |
 | -- | -- |
@@ -711,7 +711,7 @@ De prioriteitsberekening telt thema's, niet afzonderlijke signalen. Een gewoon o
 - Twee thema's: Midden.
 - Overige aandachtspunten: Basis.
 
-Bij een niet-geactiveerde poging telt alleen `ONVOLLEDIG_CLIENTDOEL` niet mee voor de prioriteitsberekening. Andere datakwaliteitssignalen kunnen wel meetellen. Hierdoor kan prioriteit Basis ook voorkomen wanneer er nul meetellende thema's zijn.
+Ook in het rapport tellen de vier groepssignalen uit §10 niet mee voor de prioriteit. Bij een niet-geactiveerde poging telt ook `ONVOLLEDIG_CLIENTDOEL` niet mee. Andere datakwaliteitssignalen kunnen wel meetellen. Een aandachtspunt zonder meetellend thema krijgt prioriteit Basis.
 
 De kolom *Waarom deze prioriteit* en het bronregeldetail tonen hoe de prioriteit is bepaald. In het HTML-rapport staat deze uitleg op een volledige regel direct onder de bijbehorende Excel-rij. Zo is geen extra smalle tekstkolom nodig. Boven de drie afzonderlijk inklapbare, geneste prioriteitsgroepen staat één uitlegroute.
 

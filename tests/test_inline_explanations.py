@@ -37,6 +37,57 @@ def page():
         browser.close()
 
 
+def test_group_signals_stay_visible_without_raising_row_priority(page):
+    result = page.evaluate(
+        """() => {
+          const settings = {signalEmployeeDailyVolume:true,employeeDailyVolumeThreshold:2,
+            signalEmployeeUniqueClients:true,employeeUniqueClientsThreshold:2,
+            signalClientUniqueEmployees:true,clientUniqueEmployeesThreshold:2,
+            signalClientUniqueTeams:true,clientUniqueTeamsThreshold:2,signalRareReason:false};
+          const rows = [
+            {'Gestart op':'05-01-2026, 23:00:00'},
+            {'Gestart op':'05-01-2026, 22:00:00','Escalatiedoel identificatienummer':'C2'},
+            {'Gestart op':'05-01-2026, 10:00:00','Geactiveerd op':'05-01-2026, 10:00:00',
+              'Medewerkersteam':'Team B','Medewerkernummer':'E2','Gebruikersnaam':'fictief2'}
+          ];
+          const r = runRows(rows,settings);
+          const withoutGroups = runRows(rows,{...settings,signalEmployeeDailyVolume:false,
+            signalEmployeeUniqueClients:false,signalClientUniqueEmployees:false,
+            signalClientUniqueTeams:false});
+          const groups = [...GROUP_CONTEXT_SIGNALS];
+          return {
+            signals:r.auditRows[0].signals,
+            priority:r.auditRows[0].__explanation.priority,
+            withoutGroups:withoutGroups.auditRows[0].__explanation.priority,
+            groupOnly:r.auditRows[2].__explanation.priority,
+            allCounted:groups.every(x=>r.signalCounts.get(x)===2),
+            themed:r.themeCounts.scope,
+            rare:priorityDecision({signals:['NACHT','ZELDZAME_REDEN']}),
+            repeat:priorityDecision({signals:['ZEER_SNELLE_HERESCALATIE',...groups]})
+          };
+        }"""
+    )
+    assert {
+        "HOOG_DAGVOLUME",
+        "VEEL_UNIEKE_CLIENTEN_MEDEWERKER",
+        "VEEL_MEDEWERKERS_CLIENT",
+        "VEEL_TEAMS_CLIENT",
+        "NACHT",
+        "NIET_GEACTIVEERD",
+    }.issubset(result["signals"])
+    assert result["priority"]["level"] == result["withoutGroups"]["level"] == "Midden"
+    assert result["priority"]["themes"] == result["withoutGroups"]["themes"] == ["access", "time"]
+    assert "Groepssignalen geven context" in result["priority"]["reason"]
+    assert result["groupOnly"]["level"] == "Basis"
+    assert result["groupOnly"]["themes"] == []
+    assert result["allCounted"]
+    assert result["themed"] == 3
+    assert result["rare"]["level"] == "Midden"
+    assert result["rare"]["themes"] == ["time", "scope"]
+    assert result["repeat"]["level"] == "Hoog"
+    assert result["repeat"]["themes"] == ["access"]
+
+
 def test_priority_and_repeat_boundaries(page):
     result = page.evaluate(
         """() => {
