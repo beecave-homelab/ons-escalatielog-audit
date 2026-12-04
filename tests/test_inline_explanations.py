@@ -251,3 +251,66 @@ def test_empty_analysis_and_standard_fixture(page, tmp_path: Path):
         "0",
         "310",
     ]
+
+
+def test_access_duration_uses_each_earlier_activation_with_fallback(page):
+    result = page.evaluate(
+        """() => {
+          const start = time => ({'Gestart op':'01-01-2026, '+time});
+          const activated = (duration, at='08:00:00') => ({
+            'Tijdsduur (min.)':duration,'Geactiveerd op':'01-01-2026, '+at});
+          const opts={activeAccessMinutes:120,useSourceAccessDuration:true};
+          const summary = r => r.auditRows.slice(1).map(x=>[
+            x.previousSourceRow,x.__explanation?.repeat?.access??null,
+            x.__explanation?.repeat?.accessSource??null]);
+          const short=runRows([activated('60','08:02:00'),start('09:02:00'),start('09:02:01')],
+            opts);
+          const long=runRows([activated('180'),start('10:30:00')],opts);
+          const override=runRows([activated('60'),start('10:00:00')],{
+            ...opts,useSourceAccessDuration:false});
+          const fallback=['','-1','0','ongeldig'].map(duration=>summary(runRows([
+            activated(duration),start('10:00:00'),start('10:00:01')],opts)));
+          const different=runRows([activated('120'),{
+            ...start('08:01:00'),...activated('1','08:02:00')},start('08:04:00')],opts);
+          return {short:summary(short),long:summary(long),override:summary(override),
+            fallback,different:summary(different)};
+        }"""
+    )
+    assert result["short"] == [[2, 60, "bronduur"], [None, None, None]]
+    assert result["long"] == [[2, 180, "bronduur"]]
+    assert result["override"] == [[2, 120, "vaste instelling"]]
+    assert result["fallback"] == [[[2, 120, "terugvalwaarde"], [None, None, None]]] * 4
+    assert result["different"][-1] == [2, 120, "bronduur"]
+
+
+def test_fast_repeat_can_use_different_evidence_and_rank_high_alone(page):
+    result = page.evaluate(
+        """() => {
+          const patches=[
+            {'Gestart op':'01-01-2026, 09:00:00','Geactiveerd op':'01-01-2026, 09:05:00'},
+            {'Gestart op':'01-01-2026, 09:03:00','Geactiveerd op':'01-01-2026, 09:04:00'},
+            {'Gestart op':'01-01-2026, 09:06:00'}];
+          const opts={signalReEscalationActiveAccess:false,signalActivationDelay:false,
+            signalNotActivated:false};
+          const r=runRows(patches,opts);
+          const c=r.auditRows[2];
+          state.fileName='synthetisch.xlsx';
+          state.analysisRunAt=new Date(2026,0,1,12);
+          render();
+          const missed=runRows(patches.map(p=>({...p,'Geactiveerd op':'Niet geactiveerd'})),opts);
+          return {priority:attentionPriority(c),signals:c.signals,previous:c.previousSourceRow,
+            fastPrevious:c.fastPreviousSourceRow,fast:c.__explanation.repeat.fastEvidence,
+            unactivated:missed.auditRows.map(row=>row.fastPreviousSourceRow)};
+        }"""
+    )
+    assert result["signals"] == ["ZEER_SNELLE_HERESCALATIE"]
+    assert result["priority"] == "Hoog"
+    assert result["previous"] == 2
+    assert result["fastPrevious"] == 3
+    assert result["fast"]["gap"] == 180
+    assert result["unactivated"] == [None, None, None]
+    page.locator('.tab[data-view="attention"]').click()
+    page.locator("#attentionTable tbody tr[data-row-index]").first.click()
+    assert "Excel-rij 3" in page.locator("#drillExplanation").inner_text()
+    assert "180 seconden tussen de starts" in page.locator("#drillExplanation").inner_text()
+    assert page.locator("#drillBody tbody tr").count() == 3

@@ -386,7 +386,7 @@ def test_curated_content_zero_counts_settings_and_full_labels(page):
     assert "ZEER SNELLE HERESCALATIE · 0" in signals
     assert "WEEKEND · uitgeschakeld" in signals
     assert "Strikt > 2 min." in signals
-    assert "≤ 840 min." in signals
+    assert "Vaste toegangstermijn: 840 min." in signals
     assert "≥ 15 per medewerker per dag" in signals
     assert "niet optelbaar" in signals
     assert "1.391" in signals and "310" in signals
