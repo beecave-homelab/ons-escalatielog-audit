@@ -22,6 +22,8 @@ from pathlib import Path
 
 from playwright.sync_api import Error, sync_playwright
 
+from scripts.browser_test_transport import BrowserTestTransport
+
 patterns = sys.argv[1:] or ["docs/assets/*.svg"]
 files = []
 for pat in patterns:
@@ -65,11 +67,11 @@ def launch_browser(pw):
 
 
 failures = []
-with sync_playwright() as pw:
+with sync_playwright() as pw, BrowserTestTransport() as transport:
     browser = launch_browser(pw)
     for path in files:
         page = browser.new_page()
-        page.goto(path.resolve().as_uri())
+        transport.navigate(page, path)
         problems = page.evaluate(
             """() => {
               const svg = document.querySelector("svg");
@@ -105,6 +107,7 @@ with sync_playwright() as pw:
             failures.append((path, problems))
 
     browser.close()
+    print(f"[svg-tekstcontrole] Transport {transport.selected}: {transport.reason}.")
 
 if failures:
     for path, problems in failures:

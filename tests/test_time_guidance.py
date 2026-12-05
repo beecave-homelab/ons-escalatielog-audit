@@ -1,6 +1,7 @@
 """Shared time explanation and real analysis boundaries with synthetic source rows."""
 
 import pytest
+from browser_documents import navigate, observe_requests
 from playwright.sync_api import expect, sync_playwright
 from test_report_layout import ROOT, STANDARD_FIXTURE, launch_browser
 
@@ -10,7 +11,7 @@ def page():
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(viewport={"width": 1280, "height": 900})
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         yield page
         browser.close()
 
@@ -117,9 +118,8 @@ def test_night_boundaries_and_disabled_volume(page, start, end, enabled, selecte
 
 
 def test_reanalysis_report_and_responsive_guidance(page, tmp_path):
-    errors, requests = [], []
+    errors, requests = [], observe_requests(page)
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("request", lambda request: requests.append(request.url))
     page.locator("#fileInput").set_input_files(STANDARD_FIXTURE)
     page.locator("#analyzeBtn").click()
     page.locator("#workspace.show").wait_for()
@@ -151,7 +151,7 @@ def test_reanalysis_report_and_responsive_guidance(page, tmp_path):
     with page.expect_download() as download:
         page.locator("#reportBtn").click()
     download.value.save_as(report)
-    page.goto(report.as_uri())
+    navigate(page, report)
     section = page.locator("#s-signalen")
     section.evaluate("el=>el.open=false")
     section.locator(":scope > summary").focus()
@@ -172,7 +172,7 @@ def test_reanalysis_report_and_responsive_guidance(page, tmp_path):
     assert (tmp_path / "rapport.pdf").stat().st_size > 1000
     context = page.context.browser.new_context(java_script_enabled=False)
     static = context.new_page()
-    static.goto(report.as_uri())
+    navigate(static, report)
     expect(static.locator("#s-signalen .delay-guidance")).to_be_visible()
     assert static.locator(".delay-guidance").is_visible()
     assert "0 min · signaal uit" in static.locator(".delay-guidance").text_content()
@@ -180,4 +180,4 @@ def test_reanalysis_report_and_responsive_guidance(page, tmp_path):
     assert "Leeg nachtvenster" in static.locator("#s-tijd").text_content()
     context.close()
     assert not errors
-    assert not [url for url in requests if url.startswith(("http:", "https:"))]
+    assert not requests, requests

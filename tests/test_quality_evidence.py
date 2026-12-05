@@ -7,6 +7,7 @@ not infer or mutate quality findings.
 
 from pathlib import Path
 
+from browser_documents import navigate
 from playwright.sync_api import sync_playwright
 from test_report_layout import launch_browser
 
@@ -181,7 +182,7 @@ def test_quality_evidence_near_duplicate_excluded(tmp_path: Path) -> None:
         page = browser.new_page()
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
 
         rows = _make_near_duplicate_rows()
         result = page.evaluate(
@@ -233,7 +234,7 @@ def test_quality_evidence_separate_exact_groups(tmp_path: Path) -> None:
         page = browser.new_page()
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
 
         rows = _make_separate_exact_groups_rows()
         result = page.evaluate(
@@ -270,7 +271,7 @@ def test_quality_evidence_identifier_namespace_separation(tmp_path: Path) -> Non
         page = browser.new_page()
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
 
         rows = _make_namespace_collision_rows()
         result = page.evaluate(
@@ -312,7 +313,7 @@ def test_quality_evidence_all_categories_have_rows(tmp_path: Path) -> None:
         page = browser.new_page()
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
 
         rows = _make_near_duplicate_rows()
         # Add a row with missing field to trigger Ontbrekend/ongeldig veld
@@ -435,7 +436,7 @@ def test_quality_evidence_survives_repeated_rendering(tmp_path: Path) -> None:
         page = browser.new_page()
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
 
         rows = _make_near_duplicate_rows()
 
@@ -511,7 +512,7 @@ def test_placeholder_identifier_keys_do_not_trigger_conflicts() -> None:
         page = browser.new_page(viewport={"width": 1440, "height": 1100})
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         for changes in scenarios:
             rows = [
                 {**_make_near_duplicate_rows()[0], **change, "sourceRow": index}
@@ -562,7 +563,7 @@ def test_login_names_with_digits_dots_and_hyphens_are_regular_identifiers() -> N
         page = browser.new_page(viewport={"width": 1440, "height": 1100})
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
 
         rows = [
             {**_make_near_duplicate_rows()[0], **change, "sourceRow": index}

@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 
 import pytest
+from browser_documents import navigate
 from playwright.sync_api import Page, expect, sync_playwright
 from test_report_layout import ROOT, launch_browser
 
@@ -12,7 +13,7 @@ def page() -> Iterator[Page]:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(timezone_id="America/New_York")
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         yield page
         browser.close()
 

@@ -1,11 +1,12 @@
 from pathlib import Path
 
+from browser_documents import navigate, observe_requests
 from playwright.sync_api import sync_playwright
 from test_report_layout import ROOT, launch_browser
 
 
 def export_report(page, report: Path, count: int = 4) -> None:
-    page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+    navigate(page, ROOT / "escalatielog-audit-webui.html")
     page.evaluate(
         """count => {
           const examples = [
@@ -32,7 +33,7 @@ def export_report(page, report: Path, count: int = 4) -> None:
     with page.expect_download() as download_info:
         page.evaluate("exportReport()")
     download_info.value.save_as(report)
-    page.goto(report.as_uri(), timeout=60_000)
+    navigate(page, report, timeout=60_000)
 
 
 def test_report_filters_combine_and_restore_after_print(tmp_path: Path) -> None:
@@ -40,9 +41,8 @@ def test_report_filters_combine_and_restore_after_print(tmp_path: Path) -> None:
         browser = launch_browser(playwright)
         page = browser.new_page(accept_downloads=True)
         errors = []
-        requests = []
+        requests = observe_requests(page)
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.on("request", lambda request: requests.append(request.url))
         export_report(page, tmp_path / "report.html")
         section = page.locator("#s-hoog")
         search = section.get_by_role("searchbox")
@@ -119,7 +119,7 @@ def test_report_filters_combine_and_restore_after_print(tmp_path: Path) -> None:
             )
             assert section.locator("th").first.bounding_box()["height"] < 55
         assert not errors
-        assert all(url.startswith("file:") for url in requests)
+        assert not requests, requests
         browser.close()
 
 
@@ -142,7 +142,7 @@ def test_report_limits_and_no_javascript(tmp_path: Path) -> None:
         assert 0 < section.locator(".data-row:visible").count() < 500
         no_js = browser.new_context(java_script_enabled=False)
         plain = no_js.new_page()
-        plain.goto(report.as_uri())
+        navigate(plain, report)
         assert plain.locator(".report-filters").count() == 0
         assert plain.locator("#s-hoog .data-row").count() == 500
         assert plain.locator("#s-hoog .data-row:visible").count() == 500

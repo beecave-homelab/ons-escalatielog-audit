@@ -1,5 +1,6 @@
 """Settings are reachable before the first analysis and are applied."""
 
+from browser_documents import navigate
 from playwright.sync_api import expect, sync_playwright
 from test_report_layout import ROOT, STANDARD_FIXTURE, launch_browser
 
@@ -9,7 +10,7 @@ def test_initial_settings_survive_file_selection_and_apply() -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page()
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         page.get_by_role("button", name="Instellingen", exact=True).filter(visible=True).click()
         expect(page.locator("#settingsGrid")).to_be_visible()
         expect(page.locator("#rerunBtn")).to_be_disabled()
@@ -45,7 +46,7 @@ def test_invalid_initial_settings_block_analysis_and_allow_retry() -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page()
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         page.locator("#fileInput").set_input_files(STANDARD_FIXTURE)
         page.get_by_role("button", name="Instellingen", exact=True).filter(visible=True).click()
         page.locator("#set-activeAccessMinutes").fill("0")

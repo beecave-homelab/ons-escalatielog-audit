@@ -9,6 +9,7 @@
 from pathlib import Path
 
 import pytest
+from browser_documents import navigate
 from playwright.sync_api import sync_playwright
 from test_report_layout import ROOT, STANDARD_FIXTURE, launch_browser
 
@@ -20,7 +21,7 @@ def page():
         page = browser.new_page(viewport={"width": 1280, "height": 900})
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         yield page, errors
         browser.close()
 
@@ -158,7 +159,7 @@ def test_drilldown_disconnects_resize_observer() -> None:
         page = browser.new_page()
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         page.evaluate(
             """() => {
               window.__roDisconnects = 0;

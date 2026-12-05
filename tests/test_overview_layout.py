@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 import pytest
+from browser_documents import navigate
 from playwright.sync_api import expect, sync_playwright
 from test_report_layout import ROOT, STANDARD_FIXTURE, launch_browser
 
@@ -46,7 +47,7 @@ def test_overview_charts_three_rows_at_wide_viewport(width) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(viewport={"width": width, "height": 900})
-        page.goto(WEBUI.as_uri())
+        navigate(page, WEBUI)
         analyze(page)
         assert page.evaluate(
             "document.querySelector('#kpis').getBoundingClientRect().bottom <= "
@@ -97,7 +98,7 @@ def test_overview_charts_stack_at_narrow_viewport(width) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(viewport={"width": width, "height": 844})
-        page.goto(WEBUI.as_uri())
+        navigate(page, WEBUI)
         analyze(page)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (
             "De pagina heeft horizontale overflow."
@@ -124,7 +125,7 @@ def test_overview_charts_keep_titles_data_and_drilldown() -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(viewport={"width": 1440, "height": 900})
-        page.goto(WEBUI.as_uri())
+        navigate(page, WEBUI)
         analyze(page)
         titles = page.evaluate(
             """selectors => selectors.map(sel =>
@@ -157,7 +158,7 @@ def test_single_png_toggle_in_export_actions() -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(viewport={"width": 1440, "height": 900})
-        page.goto(WEBUI.as_uri())
+        navigate(page, WEBUI)
         analyze(page)
         toggle = page.locator("#visualExportsBtn")
         assert (
@@ -206,7 +207,7 @@ def test_single_png_toggle_no_overflow_at_390() -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(viewport={"width": 390, "height": 844})
-        page.goto(WEBUI.as_uri())
+        navigate(page, WEBUI)
         analyze(page)
         for _ in range(2):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (

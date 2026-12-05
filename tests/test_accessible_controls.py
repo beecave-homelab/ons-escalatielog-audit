@@ -3,6 +3,7 @@
 import re
 
 import pytest
+from browser_documents import navigate
 from playwright.sync_api import expect, sync_playwright
 from test_report_layout import ROOT, STANDARD_FIXTURE, launch_browser
 
@@ -14,7 +15,7 @@ def page():
         page = browser.new_page(accept_downloads=True, viewport={"width": 1440, "height": 1000})
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         yield page
         browser.close()
         assert not errors

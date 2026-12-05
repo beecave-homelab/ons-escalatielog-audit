@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from browser_documents import navigate
 from playwright.sync_api import expect
 from test_inline_explanations import page as page
 from test_report_layout import STANDARD_FIXTURE
@@ -163,7 +164,7 @@ def test_report_and_png_share_selection_and_exclude_template(page, tmp_path: Pat
     html = report.read_text(encoding="utf-8")
     assert "PRIVÉTEST" not in html
     assert "Rapport gegenereerd door Ons Escalatielog Audit" in html
-    page.goto(report.as_uri())
+    navigate(page, report)
     section = page.locator("#s-opvallendheden")
     expect(section.locator("tbody tr")).to_have_count(limit or 10)
     for row in expected:
