@@ -4,6 +4,10 @@ Alle noemenswaardige wijzigingen aan dit project worden in dit bestand vastgeleg
 
 ## [Nog niet uitgebracht]
 
+### Onderhoud
+
+- Richt de README op starten, oefenen en zorgvuldig beoordelen; laat interne implementatie- en beheerdetails weg (#146).
+
 ## [0.26.0] - 2026-12-04
 
 ### Toegevoegd
