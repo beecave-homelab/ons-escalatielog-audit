@@ -8,6 +8,18 @@ from pathlib import Path
 from playwright.sync_api import Browser, Error, Playwright, sync_playwright
 
 OVERRIDE = "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
+BROWSER_CACHE = "PLAYWRIGHT_BROWSERS_PATH"
+LOCAL_CACHE = Path(__file__).resolve().parents[1] / ".cache-tooling" / "playwright"
+
+
+def configure_browser_cache(cache: Path) -> None:
+    """Let direct callers find the browser installed by repository setup."""
+    if any(candidate.is_dir() for candidate in cache.glob("chromium_headless_shell-*")):
+        os.environ.setdefault(BROWSER_CACHE, str(cache))
+
+
+# Playwright reads the environment when its driver is started, before launch_browser.
+configure_browser_cache(LOCAL_CACHE)
 
 
 class BrowserSetupError(RuntimeError):

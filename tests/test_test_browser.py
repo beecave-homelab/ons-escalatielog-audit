@@ -1,5 +1,6 @@
 """Regression cases for reproducible and isolated Chromium selection."""
 
+import os
 from unittest.mock import Mock
 
 import pytest
@@ -68,3 +69,21 @@ def test_launch_failure_reports_environment_and_does_not_fall_back(
     assert "rechten en sandboxbeleid" in message
     assert "vereiste bibliotheken ontbreken" in message
     assert playwright.chromium.launch.call_count == 1
+
+
+def test_direct_browser_callers_find_setup_cache_without_overriding_explicit_path(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setenv(test_browser.BROWSER_CACHE, "prior")
+    monkeypatch.delenv(test_browser.BROWSER_CACHE)
+    test_browser.configure_browser_cache(tmp_path)
+    assert test_browser.BROWSER_CACHE not in os.environ
+
+    (tmp_path / "chromium_headless_shell-1234").mkdir()
+    test_browser.configure_browser_cache(tmp_path)
+    assert os.environ[test_browser.BROWSER_CACHE] == str(tmp_path)
+
+    override = tmp_path / "custom"
+    monkeypatch.setenv(test_browser.BROWSER_CACHE, str(override))
+    test_browser.configure_browser_cache(tmp_path)
+    assert os.environ[test_browser.BROWSER_CACHE] == str(override)

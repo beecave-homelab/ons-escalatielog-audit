@@ -16,7 +16,6 @@ from __future__ import annotations
 import argparse
 import json
 import statistics
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,9 +80,12 @@ RUN = """() => {
 
 def measure(html: Path, runs: int) -> dict:
     """Open the webui in Chromium and measure the given number of runs."""
-    sys.path.insert(0, str(ROOT / "tests"))
     from playwright.sync_api import sync_playwright
-    from test_report_layout import launch_browser
+
+    if __package__:
+        from .test_browser import launch_browser
+    else:
+        from test_browser import launch_browser
 
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
