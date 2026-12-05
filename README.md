@@ -1,6 +1,6 @@
 # Ons Escalatielog Audit
 
-![Version: 0.26.0](https://img.shields.io/badge/version-0.26.0-00A0C8.svg)
+![Version: 0.27.0](https://img.shields.io/badge/version-0.27.0-00A0C8.svg)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 Ons Escalatielog Audit is een zelfstandige webpagina voor het controleren van `.xlsx`-exports met escalatielogs uit Nedap Ons. De webui maakt opvallende patronen zichtbaar en laat je doorklikken naar de bijbehorende Excelregels. Grafieken en overzichten ondersteunen de controle van deze patronen en de bijbehorende bronregels.
@@ -27,7 +27,8 @@ De webui biedt de volgende mogelijkheden:
 - **Tellingen en overzichten.** Bekijk escalaties per medewerker, cliënt, locatie, team, deskundigheid, reden en tijdstip. Bekende systeemmeldingen en exacte duplicaten tellen niet mee in de inhoudelijke resultaten.
 - **Patroonherkenning.** Onderzoek her-escalaties, hoge volumes, spreiding over cliënten, nachtgebruik en problemen met de datakwaliteit.
 - **Peervergelijkingen.** Vergelijk medewerkers met vergelijkbare collega's. Bekijk de mediaan en de middelste helft van de peerwaarden. Vergelijk ook escalaties per actieve dag, afzonderlijk per team en deskundigheid. Een actieve dag bewijst geen gewerkte dienst. De analyse onderzoekt ook korte pieken, cliëntclusters en concentraties.
-- **Uitleg bij signalen.** Lees hoe de webui controleprioriteit, her-escalaties, geselecteerde tijdvensters, peer-ratio's en top-3-concentratie bepaalt. Deze uitleg staat zowel in de webui als in het HTML-rapport. Details tonen de gekoppelde tijden. Het rapport bevat bij her-escalatie ook een fictief rekenvoorbeeld.
+- **Uitleg bij signalen.** Lees hoe de webui controleprioriteit, her-escalaties, geselecteerde tijdvensters, peer-ratio's en top-3-concentratie bepaalt. Groepssignalen zoals hoog dagvolume blijven zichtbaar, maar verhogen de controleprioriteit van losse regels niet. Deze uitleg staat zowel in de webui als in het HTML-rapport. Details tonen de gekoppelde tijden. Het rapport bevat bij her-escalatie ook een fictief rekenvoorbeeld.
+- **Verdelingen.** Bekijk hoe lang geldige activaties op zich laten wachten en welk deel van de regels per medewerker, cliënt of team een signaal heeft. Bij groepssignalen staan ook unieke medewerkers, cliënten of piekdagen.
 - **Tijdlijnen.** Bekijk wanneer een activatie als laat telt en welke starturen binnen het nachtvenster vallen. Late activatie begint strikt ná de ingestelde grens. De tijdlijnen gebruiken de actuele analyse-instellingen en staan ook in het HTML-rapport.
 - **Opvallendheden om te onderzoeken.** Bekijk standaard tien bevindingen en pas het aantal aan van 1 tot en met 50. De drie controlecategorieën Activatie en herhaling, Volume en spreiding en Datakwaliteit kunnen dezelfde auditregels bevatten; hun aantallen zijn daarom niet optelbaar.
 - **Tijdpatroon.** Bekijk ruwe aantallen én weekdaggemiddelden, met het aantal kalenderdagen en een melding als er dagen zonder auditregels zijn. Bij Auditlogica staat zo nodig een waarschuwing over de klokovergang.

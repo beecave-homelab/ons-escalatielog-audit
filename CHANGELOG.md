@@ -4,6 +4,19 @@ Alle noemenswaardige wijzigingen aan dit project worden in dit bestand vastgeleg
 
 ## [Nog niet uitgebracht]
 
+## [0.27.0] - 2026-12-05
+
+### Toegevoegd
+
+- Toon afzonderlijke filters en aantallen voor groepssignalen, de verdeling van activatievertraging en percentages per medewerker, cliënt en team (#137).
+- Laat zien op hoeveel dagen een burst of cliëntcluster voorkomt, hoe sterk het volume zich op één cliënt concentreert en of de topmedewerker een reden relatief vaak gebruikt (#137).
+- Bied extra broncontroles voor ontbrekende deskundigheid, ontbrekende locatie-ID’s, schrijfvarianten en mogelijke bijna-duplicaten (#137).
+
+### Opgelost
+
+- Hoog dagvolume, veel cliënten per medewerker en veel medewerkers of teams per cliënt verhogen de controleprioriteit van een losse regel niet meer. De groepssignalen blijven zichtbaar als context (#137).
+- Laat bij gelijke bursts het kortste venster winnen en voorkom dat één medewerker-cliëntpaar de lijst met opvallende auditregels vult (#137).
+
 ## [0.26.0] - 2026-12-04
 
 ### Toegevoegd

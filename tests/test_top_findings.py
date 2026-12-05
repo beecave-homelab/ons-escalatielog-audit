@@ -48,7 +48,6 @@ def test_mixed_findings_use_actual_windows_and_stable_order(page) -> None:
         "Cliëntcluster",
         "Auditregel",
         "Burst",
-        "Auditregel",
     ]
     assert data["firstAudit"] == 2
     assert data["bursts"] == [[2, 3, 4], [5, 6, 7]]

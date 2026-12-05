@@ -364,11 +364,23 @@ def test_quality_evidence_all_categories_have_rows(tmp_path: Path) -> None:
             }
         )
 
+        rows.append(
+            {
+                **rows[0],
+                "sourceRow": 11,
+                "employeeTeam": rows[0]["employeeTeam"].swapcase(),
+                "expertise": rows[0]["expertise"].swapcase(),
+                "source": "Andere synthetische bron",
+            }
+        )
+
         result = page.evaluate(
             """(rows) => {
               const issues = analyzeQuality(rows);
               return issues.map(i => {
-                const field = i['Type issue'] === 'Redenvariant' ? 'reason'
+                const field = i['Type issue'] === 'Teamvariant' ? 'employeeTeam'
+                  : i['Type issue'] === 'Deskundigheidsvariant' ? 'expertise'
+                  : i['Type issue'] === 'Redenvariant' ? 'reason'
                   : i.Toelichting.includes('meerdere namen') ? 'userName'
                   : i.Toelichting.startsWith('Eén gebruikersnaam')
                     ? 'employeeNumber' : 'loginName';
@@ -388,6 +400,9 @@ def test_quality_evidence_all_categories_have_rows(tmp_path: Path) -> None:
             "Ontbrekend/ongeldig veld",
             "Identifierconflict",
             "Redenvariant",
+            "Teamvariant",
+            "Deskundigheidsvariant",
+            "Mogelijk bijna-dubbel",
             "Exact dubbel",
             "Tijd/duur",
         }
@@ -396,7 +411,12 @@ def test_quality_evidence_all_categories_have_rows(tmp_path: Path) -> None:
             assert issue["nonEnumerable"], (
                 f"Issue {issue['type']}/{issue['sleutel']} __rows is enumerable"
             )
-            if issue["type"] in {"Identifierconflict", "Redenvariant"}:
+            if issue["type"] in {
+                "Identifierconflict",
+                "Redenvariant",
+                "Teamvariant",
+                "Deskundigheidsvariant",
+            }:
                 assert issue["distinctCount"] == issue["aantal"]
                 assert issue["rowsCount"] >= issue["aantal"]
             else:
