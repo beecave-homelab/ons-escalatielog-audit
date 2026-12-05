@@ -4,22 +4,14 @@ Alle noemenswaardige wijzigingen aan dit project worden in dit bestand vastgeleg
 
 ## [Nog niet uitgebracht]
 
-### Onderhoud
+## [0.27.1] - 2026-12-05
 
-- Richt de README op starten, oefenen en zorgvuldig beoordelen; laat interne implementatie- en beheerdetails weg (#146).
+### Wat is er veranderd?
 
-## [0.27.0] - 2026-12-05
-
-### Toegevoegd
-
-- Toon afzonderlijke filters en aantallen voor groepssignalen, de verdeling van activatievertraging en percentages per medewerker, cliënt en team (#137).
-- Laat zien op hoeveel dagen een burst of cliëntcluster voorkomt, hoe sterk het volume zich op één cliënt concentreert en of de topmedewerker een reden relatief vaak gebruikt (#137).
-- Bied extra broncontroles voor ontbrekende deskundigheid, ontbrekende locatie-ID’s, schrijfvarianten en mogelijke bijna-duplicaten (#137).
-
-### Opgelost
-
-- Hoog dagvolume, veel cliënten per medewerker en veel medewerkers of teams per cliënt verhogen de controleprioriteit van een losse regel niet meer. De groepssignalen blijven zichtbaar als context (#137).
-- Laat bij gelijke bursts het kortste venster winnen en voorkom dat één medewerker-cliëntpaar de lijst met opvallende auditregels vult (#137).
+- Groepssignalen hebben een eigen filter en verhogen de controleprioriteit van losse regels niet meer. In Top-X zie je maximaal één auditregel per herkenbaar medewerker-cliëntpaar. In de volledige tabel blijven alle regels staan (#137).
+- Bij Aandachtspunten zie je de verdeling van activatievertragingen, met de mediaan en de uitschieters. De tabellen tonen ook signaalpercentages per medewerker, cliënt en team. Bij terugkerende patronen zie je op hoeveel dagen ze voorkomen (#137).
+- Datakwaliteit meldt ontbrekende deskundigheid of locatie-ID's, schrijfvarianten en mogelijke bijna-duplicaten. De tool verwijdert die mogelijke dubbelen niet (#137).
+- De README in de ZIP wijst direct naar de download, de gebruiksstappen en de rondleiding. Interne beheerdetails zijn eruit gehaald (#146).
 
 ## [0.26.0] - 2026-12-04
 
