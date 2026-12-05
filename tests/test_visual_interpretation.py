@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from browser_documents import navigate
 from playwright.sync_api import expect, sync_playwright
 from test_report_layout import ROOT, STANDARD_FIXTURE, launch_browser
 
@@ -17,7 +18,7 @@ def analyzed_page():
         page = browser.new_page(viewport={"width": 1440, "height": 900})
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto(WEBUI.as_uri())
+        navigate(page, WEBUI)
         page.locator("#fileInput").set_input_files(STANDARD_FIXTURE)
         page.locator("#analyzeBtn").click()
         page.locator("#workspace.show").wait_for(timeout=30_000)

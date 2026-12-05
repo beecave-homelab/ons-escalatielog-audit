@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 import pytest
+from browser_documents import navigate, observe_requests, reload_document
 from playwright.sync_api import expect, sync_playwright
 from test_report_layout import ROOT, launch_browser
 
@@ -57,13 +58,11 @@ def tour_page():
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(viewport={"width": 1440, "height": 1000}, accept_downloads=True)
-        errors, requests, downloads = [], [], []
+        errors, downloads = [], []
+        requests = observe_requests(page)
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.on(
-            "request", lambda req: requests.append(req.url) if req.url.startswith("http") else None
-        )
         page.on("download", lambda download: downloads.append(download.suggested_filename))
-        page.goto(generate_tour.OUTPUT.as_uri())
+        navigate(page, generate_tour.OUTPUT)
         expect(page.locator("#tourResume")).to_be_enabled()
         yield page, errors, requests, downloads
         browser.close()
@@ -293,7 +292,7 @@ def test_tour__reset_reload_import_guards_and_explicit_export(tour_page) -> None
     assert page.evaluate("state.settings.activationDelayThresholdMinutes") == 2
     assert page.evaluate("state.findingLimit") == 10
     assert reference_counts(page) == [2000, 156, 42, 1802, 1790]
-    page.reload()
+    reload_document(page)
     expect(page.locator("#tourResume")).to_be_enabled()
     expect(page.locator("#tourProgress")).to_have_text("Stap 1 van 14")
     assert reference_counts(page) == [2000, 156, 42, 1802, 1790]

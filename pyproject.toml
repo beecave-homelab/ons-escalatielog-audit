@@ -62,6 +62,7 @@ select = [
 [tool.pytest.ini_options]
 addopts = "--maxfail=1 -q --import-mode=append"
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.coverage.run]
 branch = true

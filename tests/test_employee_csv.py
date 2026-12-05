@@ -1,36 +1,22 @@
 """Employee CSV exports follow the complete filtered and sorted table (#139)."""
 
 import csv
-import functools
 import io
-import threading
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+from browser_documents import navigate, observe_requests
 from playwright.sync_api import expect, sync_playwright
 from test_report_layout import ROOT, launch_browser
 
 
 @pytest.fixture
-def base_url():
-    handler = functools.partial(SimpleHTTPRequestHandler, directory=str(ROOT))
-    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        yield f"http://127.0.0.1:{server.server_port}"
-        server.shutdown()
-        thread.join(timeout=5)
-
-
-@pytest.fixture
-def page(base_url):
+def page():
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(viewport={"width": 1440, "height": 900})
-        errors, requests = [], []
+        errors, requests = [], observe_requests(page)
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.on("request", lambda request: requests.append(request.url))
-        page.goto(base_url + "/escalatielog-audit-webui.html")
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         page.evaluate(
             """() => {
               window.loadEmployees = (count=14) => {
@@ -57,7 +43,7 @@ def page(base_url):
         yield page
         browser.close()
         assert not errors, errors
-        assert requests == [base_url + "/escalatielog-audit-webui.html"]
+        assert not requests, requests
 
 
 def download_csv(page):
