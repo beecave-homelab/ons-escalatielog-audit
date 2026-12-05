@@ -4,6 +4,10 @@ Alle noemenswaardige wijzigingen aan dit project worden in dit bestand vastgeleg
 
 ## [Nog niet uitgebracht]
 
+### Onderhoud
+
+- Gebruik één setup voor ontwikkeling op macOS en Linux en één aparte Chromium-testbrowser voor pytest en de SVG-controle (#91).
+
 ## [0.27.1] - 2026-12-05
 
 ### Wat is er veranderd?

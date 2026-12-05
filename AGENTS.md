@@ -91,11 +91,25 @@ Escape gegevens altijd met `esc()` voordat je ze in de DOM of het rapport zet.
 
 ## Wijzigingen controleren
 
-Voer `scripts/install-dependencies.sh --check` uit om een nieuwe Linux-omgeving in Codex Cloud voor te bereiden en te controleren. Het script installeert zo nodig de vastgezette uv-versie, synchroniseert het lockbestand en activeert de Git-hooks in `.githooks/` (`git config core.hooksPath .githooks`). Het geeft de voorkeur aan een Chromium uit de distributie, zodat de installatie niet afhangt van de browserdownload van Playwright.
+Gebruik vanuit een verse checkout op macOS of Linux (ook Codex Cloud):
 
-Voer de ontwikkelcontroles uit met `uv sync --locked` en daarna `scripts/run-checks.sh`. Dat is de ene lijst die CI en `--check` delen: versie, privacypaden, productiedocumentatie, mdformat, djLint, Ruff, SVG-tekstgrenzen en pytest. De bestaande coverage met `--cov=tests` volgt Playwright-greenlets en meet de Python-test- en hulpcode onder `tests/`, niet de JavaScript van de app en niet `scripts/`. Deze poort voor Python-testcode moet op 85% of hoger blijven.
+```bash
+scripts/install-dependencies.sh
+scripts/run-checks.sh
+```
 
-`tests/test_app_coverage.py` meet daarnaast via Chromium CDP welk deel van de door V8 gemelde benoemde functies in het inline appscript wordt aangeroepen in één synthetisch referentiescenario (laden, analyse, navigatie, drilldown, CSV- en HTML-export). `tests/conftest.py` toont dit rapport in de pytest-samenvatting, lokaal en in CI, inclusief de namen van functies die niet zijn aangeroepen. Het is alleen een rapportage zonder JavaScript-drempel. Het is geen regel- of branchcoverage en ook geen coverage over de hele testsuite; een aangeroepen functie kan nog ongeteste paden bevatten. De pytest-suite controleert de gecommitte synthetische standaardexport, bouwt een tijdelijk XLSX-bestand voor de opmaak en controleert de geëxporteerde rapporttabellen in een lokaal geïnstalleerde Chrome, Edge of Chromium. De suite mag geen bestanden uit `escalatielogs/` gebruiken.
+`scripts/install-dependencies.sh --check` doet beide stappen. Vereist zijn Bash, Git en een bruikbare Python-installatie. Als uv ontbreekt, installeert het script via curl de vastgezette CI-versie in `.uv-bootstrap/`, zonder de persoonlijke shellconfiguratie te wijzigen. Een al aanwezige uv wordt gebruikt; bij een afwijkende versie meldt de setup welke pin CI gebruikt. De installer en controles gebruiken `--locked` om het lockbestand niet te wijzigen. De installer activeert ook de Git-hooks in `.githooks/` voor deze checkout.
+
+Standaard installeert de setup de aparte Chromium Headless Shell van de vastgezette Playwright-versie. Op macOS gebruiken de tests nooit een persoonlijke Chrome- of Edge-installatie. `--skip-browser` is bedoeld voor een al voorbereide omgeving. Stel desgewenst `PLAYWRIGHT_CHROMIUM_EXECUTABLE` in voor een bestaande testbinary. Op macOS moet de override naar de aparte headless shell wijzen. Een ongeldig pad of mislukte start geeft een foutmelding en schakelt niet over op een andere browser.
+
+- Meldt Linux ontbrekende Chromium-bibliotheken? Herhaal de setup met `--with-system-deps`. Playwright installeert dan ook de systeembibliotheken en kan beheerdersrechten vragen.
+- Caches staan standaard onder `.cache-tooling/` in de checkout. Gebruik je een andere locatie? Geef `UV_CACHE_DIR` en/of `PLAYWRIGHT_BROWSERS_PATH` aan zowel setup als controles door.
+- Krijg je een sandbox- of rechtenfout? Bewaar de fout uit de preflight en controleer de runnerconfiguratie. Versoepel geen browserbeleid of product-CSP om een test groen te krijgen.
+- Codex Cloud: gebruik de setup uit dit onderdeel en `scripts/run-checks.sh` als enige controlelijst. Voeg geen persoonlijke testhelpers of vast testaantal toe aan de startinstructies. Blokkeert het browserbeleid lokale bestanden (`file://`), dan kan deze versie de volledige browsercontroles nog niet uitvoeren; zie #140 voor het transportwerk.
+
+De checklist is dezelfde voor CI en `--check`: versie, privacypaden, productiedocumentatie, mdformat, djLint, Ruff, SVG-tekstgrenzen en pytest. De bestaande coverage met `--cov=tests` volgt Playwright-greenlets en meet de Python-test- en hulpcode onder `tests/`, niet de JavaScript van de app en niet `scripts/`. Deze poort voor Python-testcode moet op 85% of hoger blijven.
+
+`tests/test_app_coverage.py` meet daarnaast via Chromium CDP welk deel van de door V8 gemelde benoemde functies in het inline appscript wordt aangeroepen in één synthetisch referentiescenario (laden, analyse, navigatie, drilldown, CSV- en HTML-export). `tests/conftest.py` toont dit rapport in de pytest-samenvatting, lokaal en in CI, inclusief de namen van functies die niet zijn aangeroepen. Het is alleen een rapportage zonder JavaScript-drempel. Het is geen regel- of branchcoverage en ook geen coverage over de hele testsuite; een aangeroepen functie kan nog ongeteste paden bevatten. De pytest-suite controleert de gecommitte synthetische standaardexport, bouwt een tijdelijk XLSX-bestand voor de opmaak en controleert de geëxporteerde rapporttabellen met de gedeelde testbrowser. De suite mag geen bestanden uit `escalatielogs/` gebruiken.
 
 Voor de volledige analyseregressie draai je het synthetische referentiebestand `tests/fixtures/synthetic-escalatielog.xlsx` opnieuw met de standaardinstellingen en vergelijk je de uitkomst met docs §15. De belangrijkste cijfers:
 
