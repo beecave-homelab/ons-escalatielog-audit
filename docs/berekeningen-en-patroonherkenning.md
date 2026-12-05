@@ -2,7 +2,7 @@
 title: Berekeningen, tellingen en patroonherkenning
 applies_to: escalatielog-audit-webui.html
 tags: [escalatielogs, audit, functioneel-beheer]
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 
 ## Berekeningen, tellingen en patroonherkenning
@@ -391,6 +391,8 @@ De standaardgrens is 5 minuten, inclusief. Binnen de geldige kandidaten toont de
 
 ### 8.3 Activatievertraging
 
+De verdeling gebruikt alle unieke handmatige auditregels met een geldige start en activatie op of na de start. Niet-geactiveerde, ontbrekende en negatieve tijden zijn niet opgenomen. De emmers tellen respectievelijk 0 t/m 2, >2 t/m 5, >5 t/m 15 en meer dan 15 minuten. Grenzen worden op onafgeronde bronverschillen bepaald, niet op afgeronde weergavewaarden. Mediaan, P90 en P95 gebruiken lineaire interpolatie tussen de gesorteerde waarden; afgerond op twee decimalen, net als het maximum. Zonder geldige waarden toont de verdeling streepjes voor de maten en nul per emmer. De instelling voor late activatie verandert deze verdeling niet.
+
 De webui berekent activatievertraging als:
 
 ```text
@@ -526,7 +528,7 @@ In het HTML-rapport staat deze uitleg binnen dezelfde inklapbare sectie als de t
 
 ### 11.2 Bursts per medewerker
 
-Bij de vensteranalyses worden aantallen per unieke sleutel bijgehouden terwijl het venster opschuift. Alleen het uiteindelijk geselecteerde venster krijgt een kopie van zijn bronregels. De bestaande inclusieve grens, selectievolgorde en beslisregels bij gelijke kandidaten blijven gelden.
+Bij de vensteranalyses worden aantallen per unieke sleutel bijgehouden terwijl het venster opschuift. Alleen het uiteindelijk geselecteerde venster krijgt een kopie van zijn bronregels. De venstergrens is inclusief.
 
 Een burst is een groot aantal escalatiepogingen van één medewerker binnen een voortschrijdend tijdvenster. De analyse gebruikt alleen auditregels met een medewerkersleutel en een geldige starttijd. Alle doeltypen kunnen meetellen. Een ontbrekend doel-ID telt wel als poging, maar niet als herkenbaar uniek doel.
 
@@ -536,7 +538,8 @@ De webui selecteert per medewerker maximaal één venster volgens deze volgorde:
 
 1. Het venster met de meeste regels.
 2. Bij een gelijke stand het venster met de meeste verschillende herkenbare doelen.
-3. Als ook dat gelijk is, het eerst gevonden venster.
+3. Bij een verdere gelijke stand het kortste verstreken tijdsverschil.
+4. Als ook dat gelijk is, het eerst gevonden venster.
 
 De begin- en eindtijd zijn de tijdstippen van de eerste en laatste gebeurtenis in het geselecteerde venster. Het verschil tussen deze tijdstippen kan korter zijn dan 60 minuten. De tabel telt medewerkers met een geselecteerd burstvenster. Dit is niet hetzelfde als het aantal afzonderlijke incidenten of alle mogelijke bursts.
 
@@ -579,9 +582,13 @@ top-3 cliëntaandeel =
 
 Bij gemengde doelen gebruikt de webui doeltype en doel-ID als sleutel. Het cliëntaandeel gebruikt alleen cliënt-ID's. Pogingen zonder herkenbaar doel blijven meetellen in het totale escalatievolume, maar niet in de teller of noemer van deze percentages. Een lege noemer levert een lege cel op.
 
+Het `Top-1 cliëntaandeel %` deelt het hoogste aantal escalaties op één herkenbare cliënt door alle herkenbare cliëntescalaties voor die medewerker. `Max escalaties op 1 cliënt` geeft de teller en `Escalaties per unieke cliënt` deelt alle herkenbare cliëntescalaties door het aantal unieke herkenbare cliënten. Deze drie waarden blijven leeg zonder herkenbaar cliëntdoel.
+
 Bij drie of minder herkenbare doelen is het top-3 aandeel automatisch 100%. Beoordeel het percentage daarom samen met het totale aantal regels, het aantal unieke doelen en de ontbrekende doelen. Een hoge concentratie kan passen bij een vaste cliëntgroep, terwijl een brede spreiding juist kan passen bij de functie van een medewerker. De tabel sorteert standaard oplopend op `Top-3 cliëntaandeel %` (inclusief `0%`), met lege waarden onderaan, en bij gelijke stand aflopend op `Unieke cliënten`.
 
 ### 11.5 Redengebruik
+
+Het aandeel van een reden binnen het eigen volume is het aantal regels met die reden voor de topmedewerker gedeeld door alle auditregels voor die medewerker. De lift deelt dat aandeel door het aandeel van die reden in alle auditregels. Lift 1 betekent een gelijk aandeel; boven 1 komt de reden relatief vaker voor. De bestaande minimale redenfrequentie blijft gelden en kleine tellers kunnen nog steeds uitschieters geven. Zonder herkenbare topmedewerker blijven beide waarden leeg.
 
 Per genormaliseerde reden toont de webui welke medewerker en welk team de meeste auditregels met die reden hebben. Standaard verschijnt een reden pas vanaf drie auditregels.
 
@@ -1144,8 +1151,8 @@ De lijst neemt beurtelings een auditregel met ingeschakelde signalen, een kwalif
 
 Binnen iedere soort geldt:
 
-- Auditregels: controleprioriteit Hoog, Midden, Basis; daarna aantal signalen aflopend, starttijd oplopend (ontbrekende tijd achteraan) en Excel-rij oplopend. De prioriteitsdefinitie uit §10 blijft ongewijzigd.
-- Bursts: aantal escalaties aflopend, daarna unieke doelen aflopend.
+- Auditregels: controleprioriteit Hoog, Midden, Basis; daarna aantal signalen aflopend, kortste bekende her-escalatie (zeer snel indien beschikbaar, anders sinds activatie), langste geldige activatievertraging, starttijd en Excel-rij. Zonder tijdwaarde gaat een regel in die vergelijking naar achter. Per herkenbaar medewerker-cliëntpaar blijft alleen de hoogst gerangschikte regel in deze stroom; de tabel en CSV met aandachtspunten blijven volledig. De prioriteitsdefinitie uit §10 verandert niet.
+- Bursts: aantal escalaties en unieke doelen aflopend, daarna kortste venster eerst.
 - Cliëntclusters: unieke medewerkers, unieke teams en aantal escalaties, telkens aflopend.
 - Bij verder gelijke patronen: begin van het geselecteerde venster oplopend en laagste Excel-rij oplopend.
 
@@ -1182,4 +1189,14 @@ Kopiëren gebeurt uitsluitend na die expliciete actie. De webui leest het klembo
 
 De webui bewaart sjabloon, aantal en tekst alleen in het geheugen van het huidige tabblad. Na expliciet kopiëren staat de tekst ook op het systeemklembord. De functie voegt geen netwerkverkeer, serververwerking of browseropslag toe. Een nieuw bestand levert pas na analyse een nieuw voorbeeld; de vorige verborgen tekst wordt niet gekopieerd. Verversen wist het sjabloon en herstelt het standaardaantal.
 
-HTML-rapport, dashboard-PNG en de losse PNG **Opvallendheden om te onderzoeken** gebruiken dezelfde selectie, volgorde en selectieredenen als de webui. Het HTML-rapport vermeldt maximaal twintig Excel-rijnummers per item; de volledige bronregels blijven beschikbaar via de webui. Vrije sjabloontekst en het kopieervoorbeeld worden niet automatisch aan deze exports toegevoegd. Wijzigt de Top-X tijdens het genereren van PNG of ZIP, dan houdt de webui de verouderde download tegen en vraagt om opnieuw exporteren. De bestaande groottegrenzen voor PNG blijven gelden, ook bij een grote Top-X of lange labels. CSV-kolommen en bestaande populaties blijven gelijk.
+HTML-rapport, dashboard-PNG en de losse PNG **Opvallendheden om te onderzoeken** gebruiken dezelfde selectie, volgorde en selectieredenen als de webui. Het HTML-rapport vermeldt maximaal twintig Excel-rijnummers per item; de volledige bronregels blijven beschikbaar via de webui. Vrije sjabloontekst en het kopieervoorbeeld worden niet automatisch aan deze exports toegevoegd. Wijzigt de Top-X tijdens het genereren van PNG of ZIP, dan houdt de webui de verouderde download tegen en vraagt om opnieuw exporteren. De bestaande groottegrenzen voor PNG blijven gelden, ook bij een grote Top-X of lange labels. De kolommen van de aandachtspunten-CSV en bestaande populaties blijven gelijk.
+
+## 20. Groepscontext, relatieve tellingen en extra broncontroles
+
+Bij ieder groepssignaal staat naast het regelaantal het aantal unieke betrokken medewerkers, cliënten of kalenderdagen met hoog dagvolume. Meerdere medewerkers met hoog volume op dezelfde datum tellen daar als één dag. In **Aandachtspunten** kun je filteren op minstens één groeps- of gebeurtenissignaal; een regel met beide kan onder beide filters voorkomen. Bij een waargenomen bronperiode van minder dan 21 of meer dan 40 kalenderdagen waarschuwt de webui dat de vaste groepsdrempels niet zijn geschaald. Het groepssignaal voor veel teams per cliënt telt schrijfwijzen die alleen verschillen in hoofdletters of witruimte als één team. De bronnamen en de andere groeperingen veranderen niet.
+
+In **Medewerkers**, **Cliënten** en **Teams** delen de percentages voor niet-geactiveerd, nacht en regels met signalen het bestaande aantal door alle auditregels op dezelfde tabelrij. De percentages tellen niet op tot 100%; een regel kan meer dan één categorie raken. De medewerkers-CSV en het HTML-rapport nemen de nieuwe kolommen mee.
+
+**Dagen met patroon** telt per medewerker of cliënt unieke kalenderdagen waarop minstens één kwalificerend schuifvenster eindigt. Overlappende vensters op dezelfde dag tellen dus één keer; een venster over middernacht telt op de einddatum. De bronregels in de detailweergave zijn nog steeds die van het sterkste venster. Een burst met evenveel regels en unieke doelen wint als er minder tijd tussen de eerste en laatste regel zit. Bij ook daarin gelijke stand blijft het eerste venster staan.
+
+**Datakwaliteit** meldt ontbrekende deskundigheid, ontbrekende ID’s bij locatiedoelen en schrijfvarianten in team- en deskundigheidsnamen. Mogelijke bijna-duplicaten hebben dezelfde herkenbare medewerker, cliënt en starttijd en zijn op alle overige velden gelijk na normalisatie van hoofdletters, witruimte, geldige tijd- en duurwaarden, afgezien van **Bron**. Medewerkernummers en doel-ID’s worden niet genormaliseerd behalve trimmen. Exacte kopieën worden afzonderlijk gemeld. Bijna-duplicaten zijn controlekandidaten en worden niet verwijderd.

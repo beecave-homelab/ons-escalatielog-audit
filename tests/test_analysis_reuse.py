@@ -75,6 +75,7 @@ const events=[...events0].sort((a,
 b)=>a.started.epoch-b.started.epoch);
 let left=0,
 best=null;
+const qualifyingDays=new Set();
 for(let right=0;
 right<events.length;
 right++){
@@ -91,9 +92,12 @@ start:slice[0].started,
 end:slice.at(-1).started,
 rows:slice}
 ;
+if(candidate.count>=s.burstThreshold)qualifyingDays.add(candidate.end.dateKey);
 if(!best||
 candidate.count>best.count||
-(candidate.count===best.count&&candidate.targets>best.targets))best=candidate}
+(candidate.count===best.count&&candidate.targets>best.targets)||
+(candidate.count===best.count&&candidate.targets===best.targets&&
+ candidate.end.epoch-candidate.start.epoch<best.end.epoch-best.start.epoch))best=candidate}
 if(best&&best.count>=s.burstThreshold){
 out.push(bindEmployeeKey({
 Medewerker:mostCommon(best.rows.map(r=>r.userName))||
@@ -105,6 +109,7 @@ Deskundigheid:mostCommon(best.rows.map(r=>r.expertise)),
 'Unieke doelen in venster':best.targets,
 'Unieke cliënten in venster':best.clients,
 'Minimum escalaties':s.burstThreshold,
+'Dagen met patroon':qualifyingDays.size,
 'Verstreken (sec.)':(best.end.epoch-best.start.epoch)/1000,
 'Venster (min.)':s.burstWindowMinutes,
 'Start venster':best.start.display,
@@ -134,6 +139,7 @@ const events=[...events0].sort((a,
 b)=>a.started.epoch-b.started.epoch);
 let left=0,
 best=null;
+const qualifyingDays=new Set();
 for(let right=0;
 right<events.length;
 right++){
@@ -152,8 +158,10 @@ start:slice[0].started,
 end:slice.at(-1).started,
 rows:slice}
 ;
-if((candidate.emps>=s.clientClusterEmployeeThreshold||
-candidate.teams>=s.clientClusterTeamThreshold)&&(!best||
+const qualifies=candidate.emps>=s.clientClusterEmployeeThreshold||
+candidate.teams>=s.clientClusterTeamThreshold;
+if(qualifies)qualifyingDays.add(candidate.end.dateKey);
+if(qualifies&&(!best||
 candidate.emps>best.emps||
 (candidate.emps===best.emps&&candidate.teams>best.teams)||
 (candidate.emps===best.emps&&candidate.teams===best.teams&&candidate.count>best.count)))best=candidate}
@@ -171,6 +179,7 @@ Cliëntnummer:cid,
 'Minimum teams':s.clientClusterTeamThreshold,
 'Selectiereden':[best.emps>=s.clientClusterEmployeeThreshold?'Medewerkerdrempel':'',
 best.teams>=s.clientClusterTeamThreshold?'Teamdrempel':''].filter(Boolean).join(' en '),
+'Dagen met patroon':qualifyingDays.size,
 'Verstreken (sec.)':(best.end.epoch-best.start.epoch)/1000,
 'Venster (min.)':s.clientClusterWindowMinutes,
 'Start venster':best.start.display,
@@ -200,8 +209,8 @@ def page():
         browser.close()
 
 
-def test_windows__match_original_search_and_exact_source_order(page) -> None:
-    """Window members, boundaries, tied candidates and missing keys stay identical."""
+def test_windows__match_reference_search_and_exact_source_order(page) -> None:
+    """Compare rolling counters with a source-slicing reference for windows and days."""
     result = page.evaluate(
         """() => {
           let seed=64;
