@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from browser_documents import navigate
 from playwright.sync_api import expect, sync_playwright
 from test_report_layout import ROOT, STANDARD_FIXTURE, launch_browser
 
@@ -68,7 +69,7 @@ def test_export_import_roundtrip_before_analysis(tmp_path: Path) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(accept_downloads=True)
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         open_settings(page)
         page.locator("#set-activeAccessMinutes").fill("60")
         page.locator("#set-signalNight").uncheck()
@@ -107,7 +108,7 @@ def test_export_import_roundtrip_after_analysis(tmp_path: Path) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(accept_downloads=True)
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         page.locator("#fileInput").set_input_files(STANDARD_FIXTURE)
         page.locator("#analyzeBtn").click()
         page.locator("#workspace.show").wait_for(timeout=30_000)
@@ -145,7 +146,7 @@ def test_export_blocked_by_invalid_input(tmp_path: Path) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(accept_downloads=True)
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         open_settings(page)
         page.locator("#set-activeAccessMinutes").fill("0")
         # The listener must be active before the click, otherwise it never
@@ -171,7 +172,7 @@ def test_import_rejects_invalid_json(tmp_path: Path) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page()
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         open_settings(page)
         old_val = page.locator("#set-activeAccessMinutes").input_value()
         page.locator("#settingsFileInput").set_input_files(bad)
@@ -188,7 +189,7 @@ def test_import_rejects_unknown_schema_version(tmp_path: Path) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page()
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         open_settings(page)
         page.locator("#settingsFileInput").set_input_files(f)
         expect(page.locator("#status")).to_have_class("status error")
@@ -204,7 +205,7 @@ def test_import_rejects_unknown_key(tmp_path: Path) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page()
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         open_settings(page)
         page.locator("#settingsFileInput").set_input_files(f)
         expect(page.locator("#status")).to_have_class("status error")
@@ -220,7 +221,7 @@ def test_import_rejects_missing_key(tmp_path: Path) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page()
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         open_settings(page)
         page.locator("#settingsFileInput").set_input_files(f)
         expect(page.locator("#status")).to_have_class("status error")
@@ -236,7 +237,7 @@ def test_import_rejects_wrong_type(tmp_path: Path) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page()
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         open_settings(page)
         page.locator("#settingsFileInput").set_input_files(f)
         expect(page.locator("#status")).to_have_class("status error")
@@ -252,7 +253,7 @@ def test_import_rejects_out_of_range(tmp_path: Path) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page()
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         open_settings(page)
         page.locator("#settingsFileInput").set_input_files(f)
         expect(page.locator("#status")).to_have_class("status error")
@@ -268,7 +269,7 @@ def test_import_rejects_wrong_format_name(tmp_path: Path) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page()
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         open_settings(page)
         page.locator("#settingsFileInput").set_input_files(f)
         expect(page.locator("#status")).to_have_class("status error")
@@ -281,7 +282,7 @@ def test_import_does_not_modify_analysis(tmp_path: Path) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(accept_downloads=True)
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         page.locator("#fileInput").set_input_files(STANDARD_FIXTURE)
         page.locator("#analyzeBtn").click()
         page.locator("#workspace.show").wait_for(timeout=30_000)
@@ -302,7 +303,7 @@ def test_import_then_rerun_applies_settings(tmp_path: Path) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(accept_downloads=True)
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         page.locator("#fileInput").set_input_files(STANDARD_FIXTURE)
         page.locator("#analyzeBtn").click()
         page.locator("#workspace.show").wait_for(timeout=30_000)
@@ -331,7 +332,7 @@ def test_source_duration_settings_roundtrip_and_legacy_default(tmp_path: Path) -
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(accept_downloads=True)
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         open_settings(page)
         switch = page.locator("#set-useSourceAccessDuration")
         expect(switch).not_to_be_checked()

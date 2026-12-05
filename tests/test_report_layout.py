@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from browser_documents import navigate, reload_document
 from generate_synthetic_escalatielog import create_workbook, main, synthetic_rows
 from playwright.sync_api import expect, sync_playwright
 
@@ -15,7 +16,7 @@ STANDARD_FIXTURE = ROOT / "tests/fixtures/synthetic-escalatielog.xlsx"
 def inspect_layout(page, width: int, media: str) -> dict:
     page.set_viewport_size({"width": width, "height": 900})
     page.emulate_media(media=media)
-    page.reload(wait_until="load")
+    reload_document(page, wait_until="load")
     closed_before_print = page.locator("details:not([open])").count()
     if media == "print":
         page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
@@ -162,7 +163,7 @@ def test_drilldown_column_filters_and_full_csv(tmp_path: Path) -> None:
         page = browser.new_page(accept_downloads=True)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         page.evaluate(
             """() => {
               const rows = [
@@ -221,7 +222,7 @@ def test_drilldown_focus_trap_includes_select_filters(tmp_path: Path) -> None:
         page = browser.new_page()
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         page.evaluate(
             """() => {
               const rows = [
@@ -312,7 +313,7 @@ def test_drilldown_sticky_header_offset_below_filter_bar(tmp_path: Path) -> None
         page = browser.new_page(viewport={"width": 1280, "height": 400})
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
 
         # Generate enough rows to make the drilldown body scroll.
         rows = [
@@ -427,8 +428,8 @@ def test_exported_report_tables_stay_aligned(tmp_path: Path) -> None:
             ),
         )
         page.on("pageerror", lambda error: console_errors.append(str(error)))
-        app_url = (ROOT / "escalatielog-audit-webui.html").as_uri()
-        page.goto(app_url, wait_until="load")
+        app_document = ROOT / "escalatielog-audit-webui.html"
+        navigate(page, app_document, wait_until="load")
         page.locator("#fileInput").set_input_files(STANDARD_FIXTURE)
         page.locator("#analyzeBtn").click()
         page.locator("#workspace.show").wait_for(timeout=30_000)
@@ -456,7 +457,7 @@ def test_exported_report_tables_stay_aligned(tmp_path: Path) -> None:
         )
         page.locator("#drillCloseBtn").click()
 
-        page.goto(app_url, wait_until="load")
+        navigate(page, app_document, wait_until="load")
         page.locator("#fileInput").set_input_files(workbook)
         page.locator("#analyzeBtn").click()
         page.locator("#workspace.show").wait_for(timeout=30_000)
@@ -481,7 +482,7 @@ def test_exported_report_tables_stay_aligned(tmp_path: Path) -> None:
         with page.expect_download() as download_info:
             page.locator("#reportBtn").click()
         download_info.value.save_as(report)
-        page.goto(report.as_uri(), wait_until="load")
+        navigate(page, report, wait_until="load")
 
         release_notes = page.locator("details.section-card").first
         assert release_notes.locator("summary").text_content() == ("Definities en beperkingen")

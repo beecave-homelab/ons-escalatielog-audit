@@ -3,12 +3,13 @@
 import re
 from pathlib import Path
 
+from browser_documents import navigate
 from playwright.sync_api import expect, sync_playwright
 from test_report_layout import ROOT, STANDARD_FIXTURE, launch_browser
 
 
 def load_fixture(page) -> None:
-    page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+    navigate(page, ROOT / "escalatielog-audit-webui.html")
     page.locator("#fileInput").set_input_files(STANDARD_FIXTURE)
     page.locator("#analyzeBtn").click()
     page.locator("#workspace.show").wait_for(timeout=30_000)

@@ -1,6 +1,7 @@
 """Synthetic regressions for signal context, relative measures, and scope reduction."""
 
 import pytest
+from browser_documents import navigate
 from playwright.sync_api import expect
 from test_inline_explanations import page as page
 from test_top_findings import load_reference
@@ -115,7 +116,7 @@ def test_signal_filters_and_export(page, kind, tmp_path):
         page.locator("#reportBtn").click()
     report = tmp_path / "rapport.html"
     downloaded.value.save_as(report)
-    page.goto(report.as_uri())
+    navigate(page, report)
     expect(page.locator(".activation-distribution h3")).to_have_text(
         "Verdeling activatievertraging"
     )

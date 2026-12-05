@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 import pytest
+from browser_documents import navigate
 from playwright.sync_api import expect, sync_playwright
 from test_report_layout import ROOT, STANDARD_FIXTURE, launch_browser
 
@@ -101,7 +102,7 @@ def test_main_tablist_has_no_settings_tab(viewport) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(viewport=viewport)
-        page.goto(WEBUI.as_uri())
+        navigate(page, WEBUI)
         tabs = page.get_by_role("tablist", name="Hoofdtabbladen")
         expect(tabs.get_by_role("tab", name="Instellingen", exact=True)).to_have_count(0)
         assert page.locator('.tab[data-view="settings"]').count() == 0, (
@@ -120,7 +121,7 @@ def test_settings_button_opens_panel_before_analysis() -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page()
-        page.goto(WEBUI.as_uri())
+        navigate(page, WEBUI)
         page.locator("#settingsBtn").click()
         expect(page.locator("#settingsGrid")).to_be_visible()
         expect(page.locator("#settingsBtn")).to_have_attribute("aria-expanded", "true")
@@ -136,7 +137,7 @@ def test_settings_panel_replaces_and_restores_analysis_panels() -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page()
-        page.goto(WEBUI.as_uri())
+        navigate(page, WEBUI)
         analyze(page)
         page.locator('.tab[data-view="teams"]').click()
         page.locator("#settingsBtn").click()
@@ -176,7 +177,7 @@ def test_invalid_settings_reopen_panel_after_analysis() -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page()
-        page.goto(WEBUI.as_uri())
+        navigate(page, WEBUI)
         analyze(page)
         page.locator("#settingsBtn").click()
         field = page.locator("#set-activeAccessMinutes")
@@ -196,7 +197,7 @@ def test_settings_actions_align_at_wide_viewport(width) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(viewport={"width": width, "height": 900})
-        page.goto(WEBUI.as_uri())
+        navigate(page, WEBUI)
         page.locator("#fileInput").set_input_files(STANDARD_FIXTURE)
         page.locator("#settingsBtn").click()
         expect(page.locator("#rerunBtn")).to_have_text("Analyse uitvoeren")
@@ -215,7 +216,7 @@ def test_settings_actions_stack_at_narrow_viewport(width) -> None:
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(viewport={"width": width, "height": 844})
-        page.goto(WEBUI.as_uri())
+        navigate(page, WEBUI)
         page.locator("#fileInput").set_input_files(STANDARD_FIXTURE)
         page.locator("#settingsBtn").click()
         assert_contained_actions(page)

@@ -19,6 +19,9 @@ Gebruik: ${0}
 Voer de gedeelde lijst met ontwikkelcontroles uit; dezelfde lijst draait in CI
 en via scripts/install-dependencies.sh --check. Stopt bij de eerste fout.
 
+Browser-testtransport: AUDIT_TEST_TRANSPORT=auto (standaard), file of http.
+Een HTTP-run controleert niet of de browser bestanden via file:// kan openen.
+
 Opties:
   -h, --help   Toon deze hulptekst.
 EOF

@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from browser_documents import navigate
 from playwright.sync_api import sync_playwright
 from test_report_layout import ROOT, STANDARD_FIXTURE, launch_browser
 
@@ -12,7 +13,7 @@ def page():
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(viewport={"width": 1280, "height": 900}, accept_downloads=True)
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         page.evaluate(
             """() => {
               window.makeRows = patches => normalizeRows([REQUIRED_HEADERS,
@@ -241,7 +242,7 @@ def test_explanation_interaction_and_export(page, tmp_path: Path):
     with page.expect_download() as download:
         page.locator("#reportBtn").click()
     download.value.save_as(report)
-    page.goto(report.as_uri())
+    navigate(page, report)
     page.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
     assert "2 minuten" in page.locator("#s-herescalatie").inner_text()
     assert "7 minuten" in page.locator("#s-bursts").inner_text()
@@ -285,12 +286,12 @@ def test_empty_analysis_and_standard_fixture(page, tmp_path: Path):
     with page.expect_download() as download:
         page.locator("#reportBtn").click()
     download.value.save_as(report)
-    page.goto(report.as_uri())
+    navigate(page, report)
     assert page.locator("#s-tijd table.heat td").all_text_contents() == ["0"] * 168
     assert "Fictief" in page.locator("#s-herescalatie").text_content()
     assert "Geen gegevens" in page.locator("#s-bursts").text_content()
     assert "Geen gegevens" in page.locator("#s-concentratie").text_content()
-    page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+    navigate(page, ROOT / "escalatielog-audit-webui.html")
     page.locator("#fileInput").set_input_files(STANDARD_FIXTURE)
     page.locator("#analyzeBtn").click()
     page.locator("#workspace.show").wait_for()

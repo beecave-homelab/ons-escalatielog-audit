@@ -2,6 +2,7 @@
 
 import pytest
 from app_coverage import APP_COVERAGE, summarize_functions
+from browser_documents import navigate
 from playwright.sync_api import sync_playwright
 from test_report_layout import ROOT, STANDARD_FIXTURE, launch_browser
 
@@ -14,9 +15,10 @@ def test_app_function_coverage__reports_synthetic_reference_scenario(request) ->
         cdp = page.context.new_cdp_session(page)
         cdp.send("Profiler.enable")
         cdp.send("Profiler.startPreciseCoverage", {"callCount": True, "detailed": False})
-        url = (ROOT / "escalatielog-audit-webui.html").as_uri()
+        document = ROOT / "escalatielog-audit-webui.html"
         try:
-            page.goto(url)
+            navigate(page, document)
+            url = page.url
             page.locator("#fileInput").set_input_files(STANDARD_FIXTURE)
             page.locator("#analyzeBtn").click()
             page.wait_for_selector("#workspace.show")
@@ -72,9 +74,11 @@ def test_summary__excludes_other_documents_and_uses_function_entry_count() -> No
         summarize_functions(scripts, "missing")
 
 
-def test_terminal_report__names_measurement_scope_and_has_no_threshold() -> None:
+def test_terminal_report__names_measurement_scope_and_has_no_threshold(monkeypatch) -> None:
     """The visible CI output names the scenario, the measurement and the existing Python gate."""
-    from conftest import pytest_terminal_summary
+    from conftest import pytest_terminal_summary, transport
+
+    monkeypatch.setattr(transport, "selected", None)
 
     class Reporter:
         def __init__(self):
