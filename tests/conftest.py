@@ -1,10 +1,21 @@
 """Show application function coverage even when tests pass with output capturing."""
 
+import pytest
 from app_coverage import APP_COVERAGE
+from browser_documents import transport
+
+
+@pytest.fixture(scope="session", autouse=True)
+def browser_test_transport():
+    with transport:
+        yield
 
 
 def pytest_terminal_summary(terminalreporter, exitstatus, config) -> None:
     """Visibly separate the synthetic JavaScript measurement from Python test coverage."""
+    if transport.selected is not None:
+        terminalreporter.section("Browser-testtransport")
+        terminalreporter.write_line(f"{transport.selected}: {transport.reason}.")
     report = config.stash.get(APP_COVERAGE, None)
     if report is None:
         return

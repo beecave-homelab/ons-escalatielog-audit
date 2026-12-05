@@ -3,6 +3,7 @@
 import re
 
 import pytest
+from browser_documents import navigate
 from playwright.sync_api import sync_playwright
 from test_report_layout import ROOT, STANDARD_FIXTURE, launch_browser
 
@@ -100,7 +101,7 @@ def page():
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(viewport={"width": 1280, "height": 900})
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         yield page
         browser.close()
 

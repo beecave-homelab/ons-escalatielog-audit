@@ -5,6 +5,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 import pytest
+from browser_documents import navigate
 from generate_synthetic_escalatielog import create_workbook, main, synthetic_rows
 from playwright.sync_api import Page, sync_playwright
 from test_report_layout import ROOT, STANDARD_FIXTURE, launch_browser
@@ -45,7 +46,7 @@ def page(browser) -> Iterator[Page]:
     page = browser.new_page()
     errors: list[str] = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+    navigate(page, ROOT / "escalatielog-audit-webui.html")
     yield page
     page.close()
     assert not errors

@@ -1,6 +1,7 @@
 """Analysis without global state and source selections with fixed keys (#63)."""
 
 import pytest
+from browser_documents import navigate
 from playwright.sync_api import sync_playwright
 from test_report_layout import ROOT, launch_browser
 
@@ -10,7 +11,7 @@ def page():
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page()
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         page.evaluate(
             """() => {
               window.makeRows = patches => normalizeRows([REQUIRED_HEADERS,

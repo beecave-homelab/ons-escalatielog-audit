@@ -4,6 +4,10 @@ Alle noemenswaardige wijzigingen aan dit project worden in dit bestand vastgeleg
 
 ## [Nog niet uitgebracht]
 
+### Onderhoud
+
+- Laat browser- en SVG-tests bij geblokkeerde lokale bestandsnavigatie via een tijdelijke lokale server draaien. De netwerkcontroles en applicatiedekking blijven intact (#140).
+
 ## [0.27.1] - 2026-12-05
 
 ### Wat is er veranderd?

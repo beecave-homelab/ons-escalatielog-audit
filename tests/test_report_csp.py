@@ -5,6 +5,7 @@ import hashlib
 import re
 from pathlib import Path
 
+from browser_documents import navigate
 from playwright.sync_api import sync_playwright
 from test_report_filters import export_report
 from test_report_layout import launch_browser
@@ -108,7 +109,7 @@ def test_report_csp_blocks_injected_script_and_handlers(tmp_path: Path) -> None:
         injected = tmp_path / "rapport-geinjecteerd.html"
         injected.write_text(html.replace("</body>", f"{INJECTED}</body>"), encoding="utf-8")
         blocked = browser.new_page()
-        blocked.goto(injected.as_uri())
+        navigate(blocked, injected)
         blocked.wait_for_selector(".report-filters")
         blocked.wait_for_timeout(300)
         assert blocked.evaluate("document.documentElement.dataset.injected") is None
@@ -120,7 +121,7 @@ def test_report_csp_blocks_injected_script_and_handlers(tmp_path: Path) -> None:
         control = tmp_path / "rapport-controle.html"
         control.write_text(control_html.replace("</body>", f"{INJECTED}</body>"), encoding="utf-8")
         allowed = browser.new_page()
-        allowed.goto(control.as_uri())
+        navigate(allowed, control)
         allowed.wait_for_function("document.documentElement.dataset.injected === '1'")
         allowed.wait_for_function("document.documentElement.dataset.handler === '1'")
         allowed.close()

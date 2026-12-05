@@ -5,6 +5,7 @@ from xml.sax.saxutils import quoteattr
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import pytest
+from browser_documents import navigate
 from generate_synthetic_escalatielog import HEADERS, workbook_files, worksheet_xml
 from playwright.sync_api import expect, sync_playwright
 from test_report_layout import ROOT, launch_browser
@@ -50,7 +51,7 @@ def page():
     with sync_playwright() as playwright:
         browser = launch_browser(playwright)
         page = browser.new_page(viewport={"width": 1280, "height": 900})
-        page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+        navigate(page, ROOT / "escalatielog-audit-webui.html")
         yield page
         browser.close()
 

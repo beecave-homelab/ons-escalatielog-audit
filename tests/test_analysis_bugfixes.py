@@ -4,6 +4,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from browser_documents import navigate
 from playwright.sync_api import Page, sync_playwright
 from test_report_layout import ROOT, launch_browser
 
@@ -131,7 +132,7 @@ def test_reason_use__distinguishes_same_name_by_employee_key(page: Page, tmp_pat
         page.evaluate("() => exportReport()")
     report = tmp_path / "synthetisch-rapport.html"
     downloaded.value.save_as(report)
-    page.goto(report.as_uri())
+    navigate(page, report)
     report_rows = page.locator("#s-redengebruik tbody")
     assert report_rows.get_by_text("Kim Test (M204)", exact=True).count() == 1
 
@@ -151,7 +152,7 @@ def page(browser) -> Iterator[Page]:
     page = browser.new_page()
     errors: list[str] = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto((ROOT / "escalatielog-audit-webui.html").as_uri())
+    navigate(page, ROOT / "escalatielog-audit-webui.html")
     page.evaluate(
         """() => {
           window.makeRows = patches => normalizeRows([REQUIRED_HEADERS,
