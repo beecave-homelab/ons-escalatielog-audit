@@ -5,9 +5,9 @@
 
 Ons Escalatielog Audit is een zelfstandige webpagina voor het controleren van `.xlsx`-exports met escalatielogs uit Nedap Ons. De webui maakt opvallende patronen zichtbaar en laat je doorklikken naar de bijbehorende Excelregels. Grafieken en overzichten ondersteunen de controle van deze patronen en de bijbehorende bronregels.
 
-De applicatiekop gebruikt een paarse tijdheatmap als icoon. Het browsertabblad toont een vereenvoudigde variant met vier vakken, als SVG met een PNG-fallback van 32×32 pixels. Alle iconen zijn ingebouwd in het HTML-bestand.
-
 De analyse draait volledig in de browser. Het Excelbestand wordt niet geüpload en de webui maakt geen verbinding met externe diensten.
+
+[Download de nieuwste versie](https://github.com/beecave-homelab/ons-escalatielog-audit/releases/latest) of ga naar [Gebruik](#gebruik) voor de stappen. Nog geen eigen export bij de hand? [Oefen met de rondleiding](#oefenen-met-de-rondleiding).
 
 ## Zo werkt de analyse
 
@@ -44,15 +44,11 @@ De gebruikte berekeningen, definities en signaleringsregels staan in [Berekening
 
 ## Oefenen met de rondleiding
 
-Download [escalatielog-audit-rondleiding.html](escalatielog-audit-rondleiding.html) en open dit bestand rechtstreeks in je browser. Je hebt geen server, installatie of losse Excel-export nodig. De oefenvariant laadt bij openen en verversen automatisch de vaste synthetische gegevens en start op Overzicht. De permanente balk vermeldt de oefenomgeving, applicatieversie en bronfixture. De gewone webui blijft beschikbaar voor je eigen exports.
+Download [escalatielog-audit-rondleiding.html](escalatielog-audit-rondleiding.html) en open dit bestand rechtstreeks in je browser. Je hebt geen server, installatie of losse Excel-export nodig. De oefenvariant laadt bij openen en verversen automatisch de vaste synthetische gegevens en start op Overzicht. Aan de vaste balk herken je dat je in de oefenomgeving werkt. De gewone webui blijft beschikbaar voor je eigen exports.
 
-De rondleiding legt eerst uit wat een escalatielog, bronregel, auditpopulatie en signaal zijn. Op Overzicht staan de populatie- en aandachtspuntenkaarten vóór **Opvallendheden om te onderzoeken**. Tijdens de uitleg blijft de tabbalk in beeld en is het actieve tabblad gemarkeerd. Daarna oefen je met overzichten, bronregels, zoeken en filteren, context, tijdpatronen, datakwaliteit, instellingen en exports. De uitleg benoemt ook wat de cijfers niet aantonen en welke aanvullende informatie je nodig hebt voor een beoordeling.
+Je oefent met de overzichten, bronregels, filters, datakwaliteit, instellingen en exports. De rondleiding legt ook uit wat de cijfers wel en niet aantonen. Klik op een onderstreepte knopnaam of gebruik Tab en Enter om de bijbehorende knop aan te wijzen zonder die uit te voeren.
 
-Onderstreepte knopnamen in de uitleg zijn aanwijsbaar: klik erop of gebruik Tab en Enter om de echte knop in beeld te brengen en te markeren. De actie wordt daarbij niet uitgevoerd. Ook een uitgeschakelde knop wordt gemarkeerd; de focus blijft dan op de verwijzing in de uitleg. De rondleiding meldt dat de knop uitgeschakeld is. Een gesloten knop geeft een beschikbaarheidsmelding. Aangewezen knoppen van de webui blijven ook op mobiel en na een vensterwijziging vrij van de uitleg. Verwijzingen naar tourknoppen wijzen de bediening binnen het uitlegvenster aan.
-
-De uitlegtekst scrolt afzonderlijk; de tourknoppen blijven in hun eigen gedeelte bereikbaar. Bronregeldialogen staan onder de oefenbalk en naast of boven de uitleg. Bij handmatig geopende bronregels kun je met Sluiten of Toon onderdeel terugkeren. Gebruik Vorige en Volgende, of Stoppen om zelfstandig te oefenen. Escape stopt de uitleg; Hervatten keert binnen dezelfde sessie terug naar de huidige stap. Opnieuw beginnen herstelt de standaardinstellingen, Top-X=10 en de synthetische analyse. Je kunt uitsluitend met de ingebouwde verzonnen gegevens werken: import van bron- en instellingenbestanden is uitgeschakeld. Downloads en klembordacties gebeuren alleen na je eigen klik.
-
-Het bestand wordt beheerd als gegenereerd gebruikersartefact in de repositoryhoofdmap. Ontwikkelaars voeren na wijzigingen aan de webui, fixture of tourlaag `uv run python scripts/generate_tour.py` uit; `--check` controleert of het resultaat actueel is. De tests doorlopen de echte bediening rechtstreeks via `file://` en controleren de DOM-ankers. Het bestaande releaseproces neemt het bestand mee als losse bijlage en in de ZIP met controlesommen. Publicatie blijft handmatig.
+Gebruik **Vorige** en **Volgende** om door de uitleg te gaan, of **Stoppen** (Escape) om zelfstandig te oefenen. **Hervatten** gaat verder waar je was; **Opnieuw beginnen** herstelt de oefengegevens en standaardinstellingen. Je kunt in de rondleiding geen eigen bron- of instellingenbestand inladen.
 
 ## Gebruik
 
@@ -64,7 +60,7 @@ Je hoeft niets te installeren en hebt geen webserver nodig.
 
 [Bekijk de webui](https://beecave-homelab.github.io/ons-escalatielog-audit/escalatielog-audit-webui.html) direct in je browser.
 
-Deze versie toont het open-source project en volgt de gecontroleerde wijzigingen op `main`. Door caching kan het ongeveer tien minuten duren voordat een nieuwe versie zichtbaar is.
+De showcase kan al wijzigingen bevatten die nog niet in de nieuwste download zitten. Gebruik voor analyses de lokale release die voor jouw organisatie is vastgesteld.
 
 Je kunt de showcase uitproberen met het [synthetische voorbeeldbestand](https://github.com/beecave-homelab/ons-escalatielog-audit/raw/refs/heads/main/tests/fixtures/synthetic-escalatielog.xlsx). Dit bestand bevat geen echte persoonsgegevens.
 
@@ -105,13 +101,13 @@ De PNG-export en het HTML-rapport gebruiken de laatste succesvolle analyse. Heb 
 
 ### Instellingen bewaren en inladen
 
-In het instellingenpaneel — via de knop **Instellingen** in het uploadvak — kun je je auditinstellingen als een lokaal JSON-bestand bewaren en bij een volgende controle weer inladen.
+Open **Instellingen** in het uploadvak om je auditinstellingen lokaal te bewaren en bij een volgende controle weer in te laden.
 
-- **Instellingen exporteren** leest de huidige formulierwaarden, valideert ze en downloadt een bestand `escalatielog-audit-instellingen.json`. Bevat ook waarden die afwijken van de standaardinstellingen. Bij ongeldige invoer verschijnt een foutmelding en wordt geen bestand aangemaakt.
-- **Instellingen importeren** leest een `.json`-bestand in de browser. Het bestand wordt gecontroleerd op structuur, formaatnaam, formaatversie, verwachte sleutels, typen en bereiken. Een ongeldig bestand wordt volledig afgewezen; bestaande formulierwaarden en analyseresultaten blijven ongemoeid.
-- Na een geslaagde import vul je het instellingenformulier in. De ingelezen waarden zijn pas toegepast na **Analyse uitvoeren** of **Analyse opnieuw uitvoeren**. Tot die tijd blijven exports de toegepaste instellingen van de laatste analyse tonen.
+- **Instellingen exporteren** downloadt je huidige formulierwaarden als `escalatielog-audit-instellingen.json`. Bij ongeldige waarden geeft de webui een melding en maakt zij geen bestand aan.
+- **Instellingen importeren** vult het formulier met de waarden uit een geldig instellingenbestand. Als de webui het bestand afwijst, verandert er niets aan je formulier of analyseresultaten.
+- Klik daarna op **Analyse uitvoeren** of **Analyse opnieuw uitvoeren** om de ingelezen instellingen toe te passen. Tot die tijd gebruiken exports de instellingen van de laatste succesvolle analyse.
 
-Het bestand bevat uitsluitend configuratie uit `SETTINGS_SCHEMA`: drempels en signaalschakelaars. Geen Excelgegevens, analyseresultaten, bronregels of persoonsgegevens. Het JSON-bestand heeft een onafhankelijke `schemaVersion` (huidig: `1`) die los staat van de app-versie. De functionaliteit gebruikt geen browseropslag of netwerkverkeer.
+Het instellingenbestand bevat alleen drempels en keuzes over welke signalen je aan- of uitzet. Het bevat geen Excelgegevens, analyseresultaten, bronregels of persoonsgegevens. In- en uitladen gebeurt zonder browseropslag of netwerkverkeer.
 
 ## Vereiste invoer
 
@@ -170,9 +166,7 @@ Lees de [technische documentatie](docs/berekeningen-en-patroonherkenning.md) voo
 
 De webui verwerkt de Excelgegevens uitsluitend in het geheugen van de browser. Wanneer je de pagina sluit of vernieuwt, worden de ingelezen gegevens gewist.
 
-Bestanden die je exporteert, blijven wel op je apparaat staan. ZIP-, PNG-, CSV- en HTML-bestanden kunnen persoonsgegevens bevatten. Het HTML-rapport voert alleen zijn eigen filterscript uit; de beveiligingsrichtlijn (CSP) staat alleen dat script toe via een SHA-256-hash.
-
-Bewaar en deel deze bestanden volgens de interne afspraken van je organisatie.
+Bestanden die je exporteert, blijven wel op je apparaat staan. ZIP-, PNG-, CSV- en HTML-bestanden en gekopieerde samenvattingen kunnen persoonsgegevens bevatten. Bewaar en deel ze volgens de interne afspraken van je organisatie.
 
 ## Licentie
 
