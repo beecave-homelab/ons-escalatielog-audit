@@ -55,25 +55,36 @@ main() {
   esac
 
   cd "${REPO_ROOT}"
+  source "${SCRIPT_DIR}/development-env.sh"
+  if ! command -v uv >/dev/null 2>&1; then
+    printf '[controles] Fout: uv ontbreekt; voer scripts/install-dependencies.sh uit.\n' >&2
+    exit 1
+  fi
 
   step "Controleer versies en changelog" \
-    uv run python scripts/check_release_version.py
+    uv run --locked python scripts/check_release_version.py
   step "Controleer privacygevoelige paden" \
     scripts/check-sensitive-paths.sh --index
   step "Controleer productiedocumentatie" \
-    uv run python scripts/check-production-docs.py
+    uv run --locked python scripts/check-production-docs.py
   step "Controleer Markdown-opmaak" \
-    uv run mdformat --check README.md CHANGELOG.md AGENTS.md docs
+    uv run --locked mdformat --check README.md CHANGELOG.md AGENTS.md docs
   step "Controleer HTML-opmaak" \
-    uv run djlint . --check
+    uv run --locked djlint . --check
   step "Controleer Python-lint" \
-    uv run ruff check .
+    uv run --locked ruff check .
   step "Controleer Python-opmaak" \
-    uv run ruff format --check .
+    uv run --locked ruff format --check .
+  printf '[controles] Start de aparte Chromium-testbrowser.\n'
+  local executable
+  executable="$(uv run --locked python scripts/test_browser.py)"
+  if [[ -n "${executable}" ]]; then
+    export PLAYWRIGHT_CHROMIUM_EXECUTABLE="${executable}"
+  fi
   step "Controleer SVG-tekst binnen viewBox" \
-    uv run bash scripts/check-svg-text-bounds.sh
+    uv run --locked bash scripts/check-svg-text-bounds.sh
   step "Voer tests uit met coverage" \
-    uv run pytest --cov=tests --cov-report=term-missing:skip-covered
+    uv run --locked pytest --cov=tests --cov-report=term-missing:skip-covered
 
   printf '[controles] Alle controles zijn geslaagd.\n'
 }

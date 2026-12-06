@@ -20,6 +20,8 @@ project-overview.md
 .env
 
 # Python tooling.
+.uv-bootstrap/
+.cache-tooling/
 .venv
 .venv/
 venv/

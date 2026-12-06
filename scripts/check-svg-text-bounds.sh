@@ -15,14 +15,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 python - "$@" <<'PY'
-import os
-import shutil
 import sys
 from pathlib import Path
 
-from playwright.sync_api import Error, sync_playwright
+from playwright.sync_api import sync_playwright
 
 from scripts.browser_test_transport import BrowserTestTransport
+from scripts.test_browser import BrowserSetupError, launch_browser
 
 patterns = sys.argv[1:] or ["docs/assets/*.svg"]
 files = []
@@ -38,37 +37,13 @@ if not files:
     sys.exit(2)
 
 
-def launch_browser(pw):
-    if executable := os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE"):
-        return pw.chromium.launch(executable_path=executable, headless=True)
-    failures = []
-    for channel in ("chrome", "msedge"):
-        try:
-            return pw.chromium.launch(channel=channel, headless=True)
-        except Error as error:
-            failures.append(f"{channel}: {error.message.splitlines()[0]}")
-    for executable in (shutil.which("chromium"), shutil.which("chromium-browser")):
-        if not executable:
-            continue
-        try:
-            return pw.chromium.launch(executable_path=executable, headless=True)
-        except Error as error:
-            failures.append(f"{executable}: {error.message.splitlines()[0]}")
-    try:
-        return pw.chromium.launch(headless=True)
-    except Error as error:
-        failures.append(f"playwright-chromium: {error.message.splitlines()[0]}")
-    print(
-        "Geen bruikbare Chrome-, Edge- of Chromium-installatie gevonden. "
-        + "; ".join(failures),
-        file=sys.stderr,
-    )
-    sys.exit(2)
-
-
 failures = []
 with sync_playwright() as pw, BrowserTestTransport() as transport:
-    browser = launch_browser(pw)
+    try:
+        browser = launch_browser(pw)
+    except BrowserSetupError as error:
+        print(f"[svg-tekstcontrole] Fout: {error}", file=sys.stderr)
+        sys.exit(2)
     for path in files:
         page = browser.new_page()
         transport.navigate(page, path)

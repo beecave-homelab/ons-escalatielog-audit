@@ -7,6 +7,7 @@ Alle noemenswaardige wijzigingen aan dit project worden in dit bestand vastgeleg
 ### Onderhoud
 
 - Laat browser- en SVG-tests bij geblokkeerde lokale bestandsnavigatie via een tijdelijke lokale server draaien. De netwerkcontroles en applicatiedekking blijven intact (#140).
+- Gebruik één setup voor ontwikkeling op macOS en Linux en één aparte Chromium-testbrowser voor pytest en de SVG-controle (#91).
 
 ## [0.27.1] - 2026-12-05
 
