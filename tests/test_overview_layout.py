@@ -229,3 +229,56 @@ def test_single_png_toggle_no_overflow_at_390() -> None:
                 )
             page.locator("#visualExportsBtn").click()
         browser.close()
+
+
+def test_dashboard_first_screen_and_keyboard_navigation() -> None:
+    """Verify the laptop layout and all priority sets against individual source rows."""
+    with sync_playwright() as playwright:
+        browser = launch_browser(playwright)
+        page = browser.new_page(viewport={"width": 1366, "height": 768})
+        navigate(page, WEBUI)
+        analyze(page)
+        cards = page.locator("#kpis .kpi, #priorityStrip .priority-box, .finding-item:visible")
+        expect(cards).to_have_count(11)
+        assert page.evaluate("scrollY") == 0
+        for card in cards.all():
+            expect(card).to_be_in_viewport(ratio=1)
+        expect(page.locator(".priorities p")).to_contain_text(
+            "Een signaal bewijst geen dossierinzage of onrechtmatige toegang."
+        )
+        seen = set()
+        for level, count in (("Hoog", 17), ("Midden", 546), ("Basis", 1227)):
+            button = page.locator(".priority-box").filter(has_text=level)
+            expect(button.locator("strong")).to_have_text(f"{count:,}".replace(",", "."))
+            button.press("Enter")
+            expect(page.locator("#drillCloseBtn")).to_be_focused()
+            rows = page.evaluate("state.drilldown.rows.map(x=>x['Excel-rij'])")
+            assert len(rows) == count
+            assert sorted(rows) == page.evaluate(
+                """level => state.result.attention.filter(x=>attentionPriority(x)===level)
+                .map(x=>x.sourceRow).sort((a,b)=>a-b)""",
+                level,
+            )
+            assert seen.isdisjoint(rows)
+            seen.update(rows)
+            if level == "Hoog":
+                page.locator("#drillBody .drill-search").fill("473")
+                expect(page.locator("#drillBody tbody .source-row-number")).to_have_text(["473"])
+            page.keyboard.press("Escape")
+            expect(button).to_be_focused()
+        assert len(seen) == 1790
+        cluster = page.locator(".finding-item").filter(has_text="cliënt 0075").get_by_role("button")
+        cluster.press("Space")
+        expect(page.locator("#drillBody tbody tr")).to_have_count(3)
+        page.keyboard.press("Escape")
+        expect(cluster).to_be_focused()
+        toggle = page.locator("#toggleFindings")
+        for width in (1366, 390):
+            page.set_viewport_size({"width": width, "height": 768})
+            for count in (10, 3):
+                toggle.press("Enter")
+                expect(page.locator(".finding-item:visible")).to_have_count(count)
+                expect(toggle).to_have_attribute("aria-expanded", str(count == 10).lower())
+                assert page.evaluate("dashboardPngModel().findings.length") == 10
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        browser.close()

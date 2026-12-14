@@ -295,7 +295,7 @@ def test_empty_analysis_and_standard_fixture(page, tmp_path: Path):
     page.locator("#fileInput").set_input_files(STANDARD_FIXTURE)
     page.locator("#analyzeBtn").click()
     page.locator("#workspace.show").wait_for()
-    assert page.locator("#kpis .value").all_text_contents() == [
+    assert page.locator("#kpis .value, #activationMetric .value").all_text_contents() == [
         "1.802",
         "1.790",
         "250",

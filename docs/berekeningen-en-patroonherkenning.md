@@ -2,7 +2,7 @@
 title: Berekeningen, tellingen en patroonherkenning
 applies_to: escalatielog-audit-webui.html
 tags: [escalatielogs, audit, functioneel-beheer]
-updated: 2026-12-05
+updated: 2026-12-14
 ---
 
 ## Berekeningen, tellingen en patroonherkenning
@@ -449,6 +449,8 @@ De webui deelt signalen in vier controlethema's in.
 ![Overlap tussen controlethema's en unieke aandachtspunten](assets/signaaloverlap.svg)
 
 Het diagram toont drie van de vier thema's om de overlap leesbaar te houden. Ook datakwaliteit kan op dezelfde auditregel voorkomen als een of meer andere thema's. Een regel mag meetellen bij meerdere signalen en thema's, maar in **Aandachtspunten** telt iedere auditregel maar één keer.
+
+Op Overzicht staan de auditpopulatie, aandachtspunten, medewerkers, cliënten en her-escalaties bovenaan. Daaronder opent elke prioriteit de bijbehorende bronregels. Elk aandachtspunt hoort bij precies één prioriteit. Met Enter of de spatiebalk open je de selectie en met Escape keer je terug naar de gekozen prioriteit. Het aantal niet-geactiveerde regels staat verderop bij **Activatie en vervolgcontrole**.
 
 De webui kent alleen aan aandachtspunten een controleprioriteit toe. Hoog dagvolume, veel cliënten per medewerker en veel medewerkers of teams per cliënt blijven zichtbaar als groepscontext. Ze tellen mee in de signaaltellingen en de themakaart **Volume en spreiding**, maar niet voor de prioriteit van een losse regel. Een zeldzame reden kan wel meetellen voor dit thema.
 
@@ -1143,7 +1145,7 @@ Tijdens PNG- en ZIP-generatie zijn de PNG-acties en afbeeldingskeuze uitgeschake
 
 ## 19. Gemengde Top-X en kopieerbare samenvatting
 
-**Opvallendheden om te onderzoeken** toont standaard tien bevindingen. Het aantal is op Overzicht instelbaar van 1 tot en met 50, uitsluitend gehele getallen. **Selectie toepassen** verandert alleen deze selectie, niet de analyse, signalen, prioriteiten of CSV-bestanden. De selectie gebruikt de laatste geslaagde analyse en volgt geen nog niet toegepaste drempelwijzigingen.
+**Opvallendheden om te onderzoeken** selecteert standaard maximaal tien bevindingen en toont meteen de eerste drie. Bij meer dan drie bevindingen kun je de lijst uitklappen. Inklappen verandert niets aan de selectie voor de samenvatting, het HTML-rapport en de PNG’s. Het aantal is op Overzicht instelbaar van 1 tot en met 50, uitsluitend gehele getallen. **Selectie toepassen** verandert alleen deze selectie, niet de analyse, signalen, prioriteiten of CSV-bestanden. De selectie gebruikt de laatste geslaagde analyse en volgt geen nog niet toegepaste drempelwijzigingen.
 
 ### Selectie en rangschikking
 
@@ -1166,7 +1168,7 @@ Het standaardsjabloon vormt per item een alinea met lopende zinnen over het onde
 
 | Placeholder | Inhoud |
 | -- | -- |
-| `{positie}` | Plaats in de getoonde selectie, vanaf 1 |
+| `{positie}` | Plaats in de volledige selectie, vanaf 1 |
 | `{type}` | Auditregel, Burst of Cliëntcluster |
 | `{onderwerp}` | Medewerker en doel bij een auditregel; medewerker bij burst; cliënt bij cluster |
 | `{selectiereden}` | Controleprioriteit en signalenaantal met thema-uitleg, of vensteraantallen en gehaalde patroondrempels |
