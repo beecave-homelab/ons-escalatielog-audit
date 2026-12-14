@@ -40,7 +40,7 @@ CHECK_JS = r"""() => {
     r.auditRows.filter(x=>isClient(x)&&hasValue(x.targetId)),
     r.auditRows.filter(x=>x.reEscalationMinutes!==null),
     r.auditRows.filter(x=>x.notActivated)];
-  check('kpis','#kpis .kpi',
+  check('kpis','#kpis .kpi, #activationMetric .kpi',
     (i,el)=>({title:el.querySelector('.label').textContent,rows:sets[i]}),
     (i)=>i===3?`${r.clients.length} unieke cliënt-ID\u2019s uit ${sets[i].length} regels. `
       +`${r.auditRows.filter(x=>isClient(x)&&!hasValue(x.targetId)).length} cliëntpogingen`

@@ -433,7 +433,7 @@ def test_exported_report_tables_stay_aligned(tmp_path: Path) -> None:
         page.locator("#fileInput").set_input_files(STANDARD_FIXTURE)
         page.locator("#analyzeBtn").click()
         page.locator("#workspace.show").wait_for(timeout=30_000)
-        assert page.locator("#kpis .value").all_text_contents() == [
+        assert page.locator("#kpis .value, #activationMetric .value").all_text_contents() == [
             "1.802",
             "1.790",
             "250",
@@ -462,7 +462,7 @@ def test_exported_report_tables_stay_aligned(tmp_path: Path) -> None:
         page.locator("#analyzeBtn").click()
         page.locator("#workspace.show").wait_for(timeout=30_000)
 
-        assert page.locator("#kpis .value").all_text_contents() == [
+        assert page.locator("#kpis .value, #activationMetric .value").all_text_contents() == [
             "24",
             "24",
             "12",

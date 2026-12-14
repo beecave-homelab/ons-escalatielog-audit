@@ -4,6 +4,12 @@ Alle noemenswaardige wijzigingen aan dit project worden in dit bestand vastgeleg
 
 ## [Nog niet uitgebracht]
 
+## [0.28.0] - 2026-12-14
+
+### Wat is er veranderd?
+
+- Op Overzicht staan vijf kerncijfers en de prioriteiten Hoog, Midden en Basis bovenaan. Open een prioriteit om de bijbehorende Excelregels te controleren. Van de geselecteerde opvallendheden zie je meteen de eerste drie. Klap de lijst uit voor de rest (#155).
+
 ### Onderhoud
 
 - Laat browser- en SVG-tests bij geblokkeerde lokale bestandsnavigatie via een tijdelijke lokale server draaien. De netwerkcontroles en applicatiedekking blijven intact (#140).
