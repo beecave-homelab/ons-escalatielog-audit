@@ -8,7 +8,7 @@ Alle noemenswaardige wijzigingen aan dit project worden in dit bestand vastgeleg
 
 ### Wat is er veranderd?
 
-- Op Overzicht staan vijf kerncijfers en de prioriteiten Hoog, Midden en Basis bovenaan. Open een prioriteit om de bijbehorende Excelregels te controleren. Van de geselecteerde opvallendheden zie je meteen de eerste drie. Klap de lijst uit voor de rest (#155).
+- Op Overzicht staan vijf kerncijfers en de prioriteiten Hoog, Midden en Basis bovenaan. Open een prioriteit om de bijbehorende Excelregels te controleren. Van de geselecteerde opvallendheden zie je meteen de eerste drie. De vijf kerncijfers staan in één balk. De uitklapknop verschijnt alleen als er meer dan drie bevindingen zijn (#155).
 
 ### Onderhoud
 

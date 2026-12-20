@@ -281,4 +281,15 @@ def test_dashboard_first_screen_and_keyboard_navigation() -> None:
                 expect(toggle).to_have_attribute("aria-expanded", str(count == 10).lower())
                 assert page.evaluate("dashboardPngModel().findings.length") == 10
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        for limit in (2, 3, 4):
+            page.locator("#findingLimit").fill(str(limit))
+            page.locator("#applyFindingLimit").click()
+            expect(page.locator(".finding-item:visible")).to_have_count(min(limit, 3))
+            if limit <= 3:
+                expect(toggle).to_be_hidden()
+            else:
+                expect(toggle).to_be_visible()
+        page.evaluate("state.result = analyze([], DEFAULT_SETTINGS); render()")
+        expect(page.locator(".finding-item")).to_have_count(0)
+        expect(toggle).to_be_hidden()
         browser.close()

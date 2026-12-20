@@ -112,7 +112,7 @@ def test_png_complete_offline_and_viewport_independent(page, tmp_path):
         "1.790",
         "Tijdheatmap",
         "Medewerkerprofiel",
-        "Controlefocus",
+        "Waar begin ik met controleren?",
         "Signalen in aandachtspunten",
         "Toegepaste instellingen",
         "01-05-2026",
