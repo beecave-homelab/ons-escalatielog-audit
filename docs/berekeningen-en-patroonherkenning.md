@@ -2,7 +2,7 @@
 title: Berekeningen, tellingen en patroonherkenning
 applies_to: escalatielog-audit-webui.html
 tags: [escalatielogs, audit, functioneel-beheer]
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 ## Berekeningen, tellingen en patroonherkenning
@@ -1144,6 +1144,8 @@ De browser tekent iedere visual rechtstreeks vanuit hetzelfde analysemodel als d
 Tijdens PNG- en ZIP-generatie zijn de PNG-acties en afbeeldingskeuze uitgeschakeld. Bij gewijzigde analyse of Top-X, een nieuw bestand, een coderingsfout of een te grote afbeelding wordt geen gedeeltelijke of verouderde download aangeboden. Tijdelijke canvassen worden vrijgegeven en opnieuw proberen blijft mogelijk.
 
 ## 19. Gemengde Top-X en kopieerbare samenvatting
+
+Bij toetsenbordbediening markeert een blauwe rand het actieve kerncijfer. Na het sluiten van de bronregels met Escape keert de focus terug naar dat kerncijfer.
 
 **Opvallendheden om te onderzoeken** selecteert standaard maximaal tien bevindingen en toont meteen de eerste drie. De uitklapknop verschijnt alleen bij meer dan drie bevindingen. De indeling is getest bij 1366 × 768 pixels. Bij een kleiner venster of een groter lettertype moet je mogelijk scrollen om de derde bevinding te zien. Inklappen verandert niets aan de selectie voor de samenvatting, het HTML-rapport en de PNG’s. Het aantal is op Overzicht instelbaar van 1 tot en met 50, uitsluitend gehele getallen. **Selectie toepassen** verandert alleen deze selectie, niet de analyse, signalen, prioriteiten of CSV-bestanden. De selectie gebruikt de laatste geslaagde analyse en volgt geen nog niet toegepaste drempelwijzigingen.
 

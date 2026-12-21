@@ -246,6 +246,20 @@ def test_dashboard_first_screen_and_keyboard_navigation() -> None:
         expect(page.locator(".priorities p")).to_contain_text(
             "Een signaal bewijst geen dossierinzage of onrechtmatige toegang."
         )
+        metrics = page.locator("#kpis .kpi")
+        metrics.nth(1).focus()
+        page.keyboard.press("Shift+Tab")
+        for metric in metrics.all():
+            expect(metric).to_be_focused()
+            expect(metric).to_have_css("outline-style", "solid")
+            expect(metric).to_have_css("outline-offset", "-3px")
+            page.keyboard.press("Tab")
+        page.keyboard.press("Shift+Tab")
+        page.keyboard.press("Enter")
+        expect(page.locator("#drillCloseBtn")).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(metrics.last).to_be_focused()
+        expect(metrics.last).to_have_css("outline-style", "solid")
         seen = set()
         for level, count in (("Hoog", 17), ("Midden", 546), ("Basis", 1227)):
             button = page.locator(".priority-box").filter(has_text=level)
@@ -281,7 +295,7 @@ def test_dashboard_first_screen_and_keyboard_navigation() -> None:
                 expect(toggle).to_have_attribute("aria-expanded", str(count == 10).lower())
                 assert page.evaluate("dashboardPngModel().findings.length") == 10
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        for limit in (2, 3, 4):
+        for limit in (1, 2, 3, 4):
             page.locator("#findingLimit").fill(str(limit))
             page.locator("#applyFindingLimit").click()
             expect(page.locator(".finding-item:visible")).to_have_count(min(limit, 3))
