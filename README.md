@@ -1,6 +1,6 @@
 # Ons Escalatielog Audit
 
-![Version: 0.27.1](https://img.shields.io/badge/version-0.27.1-00A0C8.svg)
+![Version: 0.28.0](https://img.shields.io/badge/version-0.28.0-00A0C8.svg)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 Ons Escalatielog Audit is een zelfstandige webpagina voor het controleren van `.xlsx`-exports met escalatielogs uit Nedap Ons. De webui maakt opvallende patronen zichtbaar en laat je doorklikken naar de bijbehorende Excelregels. Grafieken en overzichten ondersteunen de controle van deze patronen en de bijbehorende bronregels.
@@ -30,7 +30,9 @@ De webui biedt de volgende mogelijkheden:
 - **Uitleg bij signalen.** Lees hoe de webui controleprioriteit, her-escalaties, geselecteerde tijdvensters, peer-ratio's en top-3-concentratie bepaalt. Groepssignalen zoals hoog dagvolume blijven zichtbaar, maar verhogen de controleprioriteit van losse regels niet. Deze uitleg staat zowel in de webui als in het HTML-rapport. Details tonen de gekoppelde tijden. Het rapport bevat bij her-escalatie ook een fictief rekenvoorbeeld.
 - **Verdelingen.** Bekijk hoe lang geldige activaties op zich laten wachten en welk deel van de regels per medewerker, cliënt of team een signaal heeft. Bij groepssignalen staan ook unieke medewerkers, cliënten of piekdagen.
 - **Tijdlijnen.** Bekijk wanneer een activatie als laat telt en welke starturen binnen het nachtvenster vallen. Late activatie begint strikt ná de ingestelde grens. De tijdlijnen gebruiken de actuele analyse-instellingen en staan ook in het HTML-rapport.
-- **Opvallendheden om te onderzoeken.** Bekijk standaard tien bevindingen en pas het aantal aan van 1 tot en met 50. De drie controlecategorieën Activatie en herhaling, Volume en spreiding en Datakwaliteit kunnen dezelfde auditregels bevatten; hun aantallen zijn daarom niet optelbaar.
+- **Kerncijfers.** Gebruik Tab om langs de vijf kerncijfers te gaan. Een blauwe rand geeft de focus aan. Met Enter open je de bronregels en met Escape keer je terug.
+- **Controleprioriteit.** Onder de vijf kerncijfers op Overzicht open je met Hoog, Midden of Basis de bijbehorende Excelregels. Met Escape keer je terug naar dezelfde knop. De prioriteit bepaalt alleen de beoordelingsvolgorde.
+- **Opvallendheden om te onderzoeken.** Je ziet eerst drie van de standaard tien bevindingen. De uitklapknop verschijnt alleen bij meer dan drie bevindingen. Kies **Alle 10 bekijken** voor de rest of pas het aantal aan van 1 tot en met 50. Inklappen verandert de selectie voor de samenvatting en de exports niet. De drie controlecategorieën Activatie en herhaling, Volume en spreiding en Datakwaliteit kunnen dezelfde auditregels bevatten; hun aantallen zijn daarom niet optelbaar.
 - **Tijdpatroon.** Bekijk ruwe aantallen én weekdaggemiddelden, met het aantal kalenderdagen en een melding als er dagen zonder auditregels zijn. Bij Auditlogica staat zo nodig een waarschuwing over de klokovergang.
 - **Controleerbare brongegevens.** Open vanuit cijfers, grafieken en tabellen de Excelregels waarop de uitkomsten zijn gebaseerd.
 - **Losse visuals.** Exporteer acht gerichte PNG’s in één ZIP: auditsamenvatting, opvallendheden, signalen per thema, tijdpatroon, cliëntspreiding, medewerkers, teams en opgegeven redenen. Kies onder **Eén afbeelding als PNG** een van deze afbeeldingen of het optionele medewerkerprofiel voor een losse download. Iedere afbeelding bevat herkomst en relevante analysecontext. Je kunt de afbeeldingen bijvoorbeeld toevoegen aan een TOPdesk-melding.

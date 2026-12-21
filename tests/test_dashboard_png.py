@@ -93,7 +93,9 @@ def test_png_complete_offline_and_viewport_independent(page, tmp_path):
           const unchanged=JSON.stringify(dashboardPngModel())===before;
           root.innerHTML=html;render();return unchanged}"""
     )
-    assert set(drawing["ids"]) - {"analysisBanner", "signalTotalBadge"} == set(model["sections"])
+    assert set(drawing["ids"]) - {"analysisBanner", "signalTotalBadge", "priorityTitle"} == set(
+        model["sections"]
+    )
     assert len(model["kpis"]) == 6
     assert len(model["reviews"]) == 3
     assert len(model["flow"]) == 5
@@ -110,7 +112,7 @@ def test_png_complete_offline_and_viewport_independent(page, tmp_path):
         "1.790",
         "Tijdheatmap",
         "Medewerkerprofiel",
-        "Controlefocus",
+        "Waar begin ik met controleren?",
         "Signalen in aandachtspunten",
         "Toegepaste instellingen",
         "01-05-2026",
